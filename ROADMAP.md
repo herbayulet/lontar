@@ -13,21 +13,22 @@
 
 ## Next
 
-- **Remote MCP endpoint** so ChatGPT desktop and mobile assistants can reach a Lontar instance over HTTPS. This is the gap local-only tools cannot close.
+- **Remote MCP endpoint** so ChatGPT desktop and mobile assistants can reach a Lontar instance over HTTPS. Free, with a token, because the point is adoption.
 - **Encrypted sync** between machines. The server stores blobs it cannot read.
-- **Hosted training runs** for people who do not want their laptop awake during a coach run.
+- A 20-second demo recording that shows a failing task turning green.
+- A first real `arena.json` from a head-to-head run, published as is.
 
 ## Later
 
 - Curated skill catalog with a security review before anything is listed.
-- Team workspaces: shared task logs, reviewer roles, weekly evidence reports.
-- Embedding search that still runs offline.
+- Shared workspaces for teams: task logs, reviewer roles, weekly evidence.
+- Offline embedding search.
 
-## Not goals
+## Not yet
 
-- Scraping X or other platforms whose terms forbid it.
-- Promising that a cheaper model becomes as capable as a frontier model.
-- Claiming a win over another tool without an `arena.json` to show.
+- No paid tier. Nothing in this repository is behind a paywall, and there is no pricing page.
+- No claim of being better than another tool without an `arena.json` to show.
+- No scraping of platforms whose terms forbid it.
 
 ## How to help
 

@@ -73,7 +73,7 @@ python3 tasks.py report
 ## Training loop for skills
 
 <p align="center">
-  <img src="assets/coach.svg" alt="Skill training loop: run tasks, collect failures, rewrite candidates, validation gate, accept or reject, emit skill.card.md" width="900">
+  <img src="assets/coach-en.svg" alt="Skill training loop: run tasks, collect failures, rewrite candidates, validation gate, accept or reject, emit skill.card.md" width="900">
 </p>
 
 ```bash
@@ -127,7 +127,7 @@ BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, D
 ## Parameters, in plain words
 
 <p align="center">
-  <img src="assets/brain.svg" alt="Dense model lights every weight; mixture of experts loads every weight but activates only a few per token" width="900">
+  <img src="assets/brain-en.svg" alt="Dense model lights every weight; mixture of experts loads every weight but activates only a few per token" width="900">
 </p>
 
 A parameter is a weight: one learned number. The graph above draws groups of weights as points and connections as lines.
