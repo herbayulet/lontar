@@ -60,7 +60,7 @@ def run_check(cmd, cwd, timeout=600):
         return False, f"timeout {timeout} detik"
     out = (r.stdout or "").strip().splitlines()
     err = (r.stderr or "").strip().splitlines()
-    tail = (out[-1] if out else "") or (err[-1] if err else "")
+    tail = (out[-1] if out else "") or (err[-1] if err else "") or f"exit {r.returncode}"
     return r.returncode == 0, tail[:200]
 
 

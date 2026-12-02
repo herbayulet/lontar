@@ -2,7 +2,7 @@
 import importlib.util, json, subprocess, sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 spec = importlib.util.spec_from_file_location("local_under_test", HERE / "local.py")
 loc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(loc)

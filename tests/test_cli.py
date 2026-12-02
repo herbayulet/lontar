@@ -2,7 +2,7 @@
 import json, subprocess, sys, tempfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 
 
 def run(args, cwd=None):

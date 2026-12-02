@@ -3,7 +3,7 @@ import importlib.util, json
 from datetime import datetime, timezone
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 spec = importlib.util.spec_from_file_location("news_under_test", HERE / "news.py")
 news = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(news)

@@ -31,10 +31,10 @@ Hanya pustaka bawaan Python. Windows, macOS, Linux. Tanpa cloud, tanpa akun, tan
 ```bash
 git clone https://github.com/herbayulet/lontar
 cd lontar
-python3 memory.py init
-python3 project.py index --project .
-python3 project.py brief --project .
-python3 demo.py --fast
+python3 src/memory.py init
+python3 src/project.py index --project .
+python3 src/project.py brief --project .
+python3 src/demo.py --fast
 ```
 
 Di Windows pakai `python`, bukan `python3`.
@@ -60,10 +60,10 @@ Kalau kamu hanya butuh buku catatan percakapan, alat yang lebih kecil sudah cuku
 Memberi agen lima tugas dan hanya yang paling mudah selesai itu masalah harness, bukan model. Daftar ini memperbaikinya.
 
 ```bash
-python3 tasks.py add "Laporan klien siap" --check "test -f laporan.pdf"
-python3 tasks.py add "Telepon akuntan" --manual
-python3 tasks.py check
-python3 tasks.py report
+python3 src/tasks.py add "Laporan klien siap" --check "test -f laporan.pdf"
+python3 src/tasks.py add "Telepon akuntan" --manual
+python3 src/tasks.py check
+python3 src/tasks.py report
 ```
 
 - `check` menjalankan perintah di dalam proyek. Keluar 0 berarti lulus.
@@ -78,7 +78,7 @@ python3 tasks.py report
 </p>
 
 ```bash
-python3 coach.py --skill skill.md --tasks tasks.json --out runs/hari-ini --candidates 2
+python3 src/coach.py --skill skill.md --tasks tasks.json --out runs/hari-ini --candidates 2
 ```
 
 1. Jalankan tugas latih dengan skill sekarang.
@@ -100,7 +100,7 @@ Kartunya jadi bukti:
 Lalu adu dengan skill asli dan, kalau ada, alat lain:
 
 ```bash
-python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "alat-lawan"
+python3 src/arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "alat-lawan"
 ```
 
 `arena.py` keluar 0 hanya kalau skill hasil latihan menang minimal `--min-gain` dan tidak kalah dari lawan. Tanpa angka, tanpa klaim.
@@ -108,8 +108,8 @@ python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent
 ## Dokumen yang wajib lengkap
 
 ```bash
-python3 blueprint.py new --out docs/blueprint --name "Aplikasi Saya"
-python3 blueprint.py check --dir docs/blueprint
+python3 src/blueprint.py new --out docs/blueprint --name "Aplikasi Saya"
+python3 src/blueprint.py check --dir docs/blueprint
 ```
 
 | Berkas | Kepanjangan | Untuk apa |
@@ -143,7 +143,7 @@ Parameter adalah bobot: satu angka hasil belajar. Gambar di atas menggambarkan k
 - **Mixture of experts** memuat semua bobot, tetapi tiap token hanya lewat beberapa ahli. Hemat komputasi, bukan memori.
 - Lebih banyak parameter tidak otomatis lebih pintar. Data latih dan arsitektur lebih menentukan.
 
-Jalankan `python3 local.py` untuk melihat kemampuan mesin ini. Dia membaca RAM dan VRAM, lalu mencetak kelas ukuran dan perintah Ollama. Di laptop 16 GB tanpa GPU khusus hasilnya kelas 4B sampai 8B pada Q4, bukan model satu triliun parameter.
+Jalankan `python3 src/local.py` untuk melihat kemampuan mesin ini. Dia membaca RAM dan VRAM, lalu mencetak kelas ukuran dan perintah Ollama. Di laptop 16 GB tanpa GPU khusus hasilnya kelas 4B sampai 8B pada Q4, bukan model satu triliun parameter.
 
 ## Sisanya
 
@@ -160,13 +160,13 @@ Jalankan `python3 local.py` untuk melihat kemampuan mesin ini. Dia membaca RAM d
 
 | Asisten | Folder lokal | Cara |
 |---|---|---|
-| Claude Desktop | ya | `python install.py --claude`, lalu restart |
+| Claude Desktop | ya | `python src/install.py --claude`, lalu restart |
 | OpenCode | ya | tambahkan entri MCP |
 | Cursor, Zed | ya | perintah stdio yang sama |
 | Claude web, ChatGPT web, Gemini app | tidak | unggah hasil ekspor |
 | ChatGPT desktop | hanya jarak jauh | terowongan HTTPS plus rencana berbayar |
 
-`python memory.py serve --http` mencetak URL dan token; hanya mengikat `127.0.0.1` dan menolak permintaan tanpa `Authorization: Bearer`.
+`python src/memory.py serve --http` mencetak URL dan token; hanya mengikat `127.0.0.1` dan menolak permintaan tanpa `Authorization: Bearer`.
 
 ## Privasi
 
@@ -179,7 +179,7 @@ Jalankan `python3 local.py` untuk melihat kemampuan mesin ini. Dia membaca RAM d
 ## Uji
 
 ```bash
-for t in test_*.py; do python3 "$t" || break; done
+for t in tests/test_*.py; do python3 "$t" || break; done
 ```
 
 Tes yang sama berjalan di Linux, macOS, dan Windows lewat CI.

@@ -2,7 +2,7 @@
 import importlib.util, tempfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 spec = importlib.util.spec_from_file_location("bp", HERE / "blueprint.py")
 bp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bp)

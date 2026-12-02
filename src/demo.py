@@ -23,10 +23,15 @@ def step(n, text, pause):
     time.sleep(pause)
 
 
+MASK = []
+
+
 def run(args, env, cwd, expect=0):
     r = subprocess.run([sys.executable, "-I", str(HERE / args[0])] + args[1:],
                        env=env, cwd=cwd, text=True, capture_output=True)
     out = (r.stdout + r.stderr).strip()
+    for real, shown in MASK:
+        out = out.replace(real, shown)
     ok = (r.returncode == 0) == (expect == 0)
     say(out if out else "(tanpa keluaran)", "dim" if ok else "red")
     return r.returncode
@@ -43,8 +48,12 @@ def main():
         proj = Path(d) / "project"
         proj.mkdir()
         env = dict(os.environ, AGENT_HARNESS_HOME=str(home))
+        MASK[:] = [(str(home), "~/.lontar"), (str(proj), "~/demo/project")]
         (proj / "check.py").write_text(
-            "import pathlib, sys\nsys.exit(0 if pathlib.Path('report.txt').exists() else 1)\n",
+            "import pathlib, sys\n"
+            "ok = pathlib.Path('report.txt').exists()\n"
+            "print('report.txt found' if ok else 'report.txt missing')\n"
+            "sys.exit(0 if ok else 1)\n",
             encoding="utf-8")
 
         say("LONTAR: a task is done only when its check passes", "bold")

@@ -31,10 +31,10 @@ Python standard library only. Windows, macOS, Linux. No cloud, no account, no AP
 ```bash
 git clone https://github.com/herbayulet/lontar
 cd lontar
-python3 memory.py init
-python3 project.py index --project .
-python3 project.py brief --project .
-python3 demo.py --fast
+python3 src/memory.py init
+python3 src/project.py index --project .
+python3 src/project.py brief --project .
+python3 src/demo.py --fast
 ```
 
 Windows: `python` instead of `python3`.
@@ -60,10 +60,10 @@ If you only want a notebook for conversations, a smaller tool is fine. Lontar is
 Giving an agent five tasks and getting only the easiest one finished is a harness bug, not a model bug. The ledger fixes it.
 
 ```bash
-python3 tasks.py add "Client report ready" --check "test -f report.pdf"
-python3 tasks.py add "Call the accountant" --manual
-python3 tasks.py check
-python3 tasks.py report
+python3 src/tasks.py add "Client report ready" --check "test -f report.pdf"
+python3 src/tasks.py add "Call the accountant" --manual
+python3 src/tasks.py check
+python3 src/tasks.py report
 ```
 
 - `check` runs the command inside the project. Exit 0 means pass.
@@ -78,7 +78,7 @@ python3 tasks.py report
 </p>
 
 ```bash
-python3 coach.py --skill skill.md --tasks tasks.json --out runs/today --candidates 2
+python3 src/coach.py --skill skill.md --tasks tasks.json --out runs/today --candidates 2
 ```
 
 1. Run the training tasks with the current skill.
@@ -100,7 +100,7 @@ The card is the receipt:
 Then put it against the original skill and, if you have one, another tool:
 
 ```bash
-python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "your-tool"
+python3 src/arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "your-tool"
 ```
 
 `arena.py` exits 0 only when your coached skill wins by `--min-gain` and does not lose to the opponent. No numbers, no claim.
@@ -108,8 +108,8 @@ python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent
 ## Documents that must be complete
 
 ```bash
-python3 blueprint.py new --out docs/blueprint --name "My App"
-python3 blueprint.py check --dir docs/blueprint
+python3 src/blueprint.py new --out docs/blueprint --name "My App"
+python3 src/blueprint.py check --dir docs/blueprint
 ```
 
 | File | Stands for | What it answers |
@@ -154,19 +154,19 @@ A parameter is a weight: one learned number. The graph above draws groups of wei
 - **Mixture of experts** loads every weight but routes each token through a few experts. It saves compute, not memory.
 - More parameters do not automatically mean smarter. Training data and architecture decide most of it.
 
-Run `python3 local.py` to see what this machine can hold. It reads RAM and VRAM, then prints a size class and an Ollama command. On a 16 GB laptop with no dedicated GPU you get a 4B to 8B class at Q4, not a trillion-parameter model.
+Run `python3 src/local.py` to see what this machine can hold. It reads RAM and VRAM, then prints a size class and an Ollama command. On a 16 GB laptop with no dedicated GPU you get a 4B to 8B class at Q4, not a trillion-parameter model.
 
 ## Which assistants can read local files
 
 | Assistant | Local folders | How |
 |---|---|---|
-| Claude Desktop | yes | `python install.py --claude`, restart |
+| Claude Desktop | yes | `python src/install.py --claude`, restart |
 | OpenCode | yes | add the MCP entry |
 | Cursor, Zed | yes | same stdio command |
 | Claude web, ChatGPT web, Gemini app | no | upload an export |
 | ChatGPT desktop | remote only | HTTPS tunnel plus a paid plan |
 
-`python memory.py serve --http` prints a URL and a token; it binds to `127.0.0.1` and rejects requests without `Authorization: Bearer`.
+`python src/memory.py serve --http` prints a URL and a token; it binds to `127.0.0.1` and rejects requests without `Authorization: Bearer`.
 
 ## Privacy
 
@@ -179,7 +179,7 @@ Run `python3 local.py` to see what this machine can hold. It reads RAM and VRAM,
 ## Test
 
 ```bash
-for t in test_*.py; do python3 "$t" || break; done
+for t in tests/test_*.py; do python3 "$t" || break; done
 ```
 
 The same suite runs on Linux, macOS, and Windows in CI.

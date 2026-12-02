@@ -17,13 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python test_memory.py
-      - run: python test_tasks.py
-      - run: python test_project.py
-      - run: python test_dashboard.py
-      - run: python test_coach.py
-      - run: python test_install.py
-      - run: python test_cli.py
+      - run: python tests/test_memory.py
+      - run: python tests/test_tasks.py
+      - run: python tests/test_project.py
+      - run: python tests/test_dashboard.py
+      - run: python tests/test_coach.py
+      - run: python tests/test_install.py
+      - run: python tests/test_cli.py
 
   binary:
     needs: test
@@ -44,7 +44,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyinstaller
-      - run: pyinstaller --onefile --name lontar lontar.py
+      - run: pyinstaller --onefile --name lontar --paths src src/lontar.py
       - name: Rename
         shell: bash
         run: |

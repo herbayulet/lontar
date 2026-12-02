@@ -2,7 +2,7 @@
 import importlib.util
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 spec = importlib.util.spec_from_file_location("coach_under_test", HERE / "coach.py")
 coach = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(coach)
@@ -37,6 +37,9 @@ def main():
 
     best2, hist2 = coach.optimise(runner, bad_mutator, TRAIN, VAL, "MODE=bad. Jawab singkat.", iters=1, log=lambda *_: None)
     assert best2["val"] == 0.0 and not hist2[1]["accepted"], hist2
+
+    text = coach.card(best, hist, TRAIN, VAL, 2, 3)
+    assert "Skor validasi akhir" in text and "1.00" in text, text[:200]
     print("selftest coach lulus")
 
 

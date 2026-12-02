@@ -19,14 +19,15 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Run tests
         run: |
-          python test_memory.py
-          python test_tasks.py
-          python test_project.py
-          python test_dashboard.py
-          python test_local.py
-          python test_coach.py
-          python test_arena.py
-          python test_install.py
-          python test_cli.py
-          python test_blueprint.py
-          python test_news.py
+          python tests/test_memory.py
+          python tests/test_tasks.py
+          python tests/test_project.py
+          python tests/test_dashboard.py
+          python tests/test_local.py
+          python tests/test_coach.py
+          python tests/test_arena.py
+          python tests/test_install.py
+          python tests/test_cli.py
+          python tests/test_blueprint.py
+          python tests/test_news.py
+          python tests/test_demo.py

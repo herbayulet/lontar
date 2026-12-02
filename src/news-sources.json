@@ -1,0 +1,10 @@
+[
+ {"name": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml"},
+ {"name": "Google AI", "url": "https://blog.google/technology/ai/rss/"},
+ {"name": "OpenAI", "url": "https://openai.com/news/rss.xml"},
+ {"name": "Meta AI", "url": "https://ai.meta.com/blog/rss/"},
+ {"name": "Microsoft Research", "url": "https://www.microsoft.com/en-us/research/feed/"},
+ {"name": "arXiv cs.AI", "url": "https://rss.arxiv.org/rss/cs.AI"},
+ {"name": "Ollama releases", "url": "https://github.com/ollama/ollama/releases.atom"},
+ {"name": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}
+]

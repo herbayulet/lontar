@@ -5,7 +5,7 @@ usage: python3 -I harness/test_memory.py
 import importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 for p in ("harness", "test"):
     pass
 

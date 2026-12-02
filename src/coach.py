@@ -88,7 +88,31 @@ def parse_skill(text):
     return (m.group(1) if m else text).strip()
 
 
-def optimise(runner, mutator, train, val, skill, iters=3, log=print):
+def card(best, history, tasks, validations, candidates, iters):
+    """Kartu hasil latihan, gaya model card: apa yang dilatih, skornya berapa."""
+    acc = sum(1 for h in history if h.get("accepted"))
+    return f"""# Kartu skill
+
+Dibuat: {datetime.now().isoformat(timespec="seconds")}
+
+| | |
+|---|---|
+| Tugas latih | {len(tasks)} |
+| Tugas validasi | {len(validations)} |
+| Iterasi dijalankan | {iters} |
+| Kandidat per iterasi | {candidates} |
+| Kandidat diterima | {acc} |
+| Skor latih akhir | {best['train']:.2f} |
+| Skor validasi akhir | {best['val']:.2f} |
+| Token terpakai | {best['tokens']} |
+
+Riwayat:
+
+{chr(10).join(f"- iterasi {h['iter']}: latih {h['train']:.2f}, validasi {h['val']:.2f}, {'dipakai' if h.get('accepted') else 'dibuang'}" for h in history)}
+"""
+
+
+def optimise(runner, mutator, train, val, skill, iters=3, candidates=2, log=print):
     base_score, base_res = evaluate(runner, train, skill)
     val_score, val_res = evaluate(runner, val, skill)
     best = {"skill": skill, "train": base_score, "val": val_score,
@@ -101,13 +125,21 @@ def optimise(runner, mutator, train, val, skill, iters=3, log=print):
         if not failures:
             log("semua tugas latih lulus, berhenti")
             break
-        candidate = parse_skill(mutator(build_mutation_prompt(skill, failures)))
-        if not candidate or len(candidate) < 20:
-            log(f"iter {i}: kandidat terlalu pendek, dilewati")
+        pool = []
+        for _ in range(max(1, candidates)):
+            candidate = parse_skill(mutator(build_mutation_prompt(skill, failures)))
+            if not candidate or len(candidate) < 20:
+                continue
+            c_train, c_res = evaluate(runner, train, candidate)
+            c_val, _ = evaluate(runner, val, candidate)
+            pool.append({"skill": candidate, "train": c_train, "val": c_val,
+                         "tokens": sum(r["tokens"] for r in c_res), "res": c_res})
+        if not pool:
+            log(f"iter {i}: tidak ada kandidat sah, dilewati")
             continue
-        c_train, c_res = evaluate(runner, train, candidate)
-        c_val, _ = evaluate(runner, val, candidate)
-        c_tokens = sum(r["tokens"] for r in c_res)
+        pick = max(pool, key=lambda x: (x["val"], x["train"], -x["tokens"]))
+        candidate, c_train, c_val = pick["skill"], pick["train"], pick["val"]
+        c_tokens, c_res = pick["tokens"], pick["res"]
         better = (c_val > best["val"]) or (c_val == best["val"] and c_train > best["train"]) \
             or (c_val == best["val"] and c_train == best["train"] and c_tokens < best["tokens"])
         history.append({"iter": i, "train": c_train, "val": c_val,
@@ -129,6 +161,7 @@ def main():
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--iters", type=int, default=3)
+    ap.add_argument("--candidates", type=int, default=2, help="kandidat skill per iterasi")
     ap.add_argument("--cmd", default=DEFAULT_CMD)
     ap.add_argument("--cwd", default=".")
     ap.add_argument("--dry-run", action="store_true", help="hanya periksa berkas dan jumlah tugas")
@@ -153,8 +186,10 @@ def main():
         text, _ = run_command(a.cmd, prompt, a.cwd)
         return text
 
-    best, history = optimise(runner, mutator, train, val, skill, a.iters)
+    best, history = optimise(runner, mutator, train, val, skill, a.iters, a.candidates)
     (out / "skill.best.md").write_text(best["skill"], encoding="utf-8")
+    (out / "skill.card.md").write_text(card(best, history, train, val, a.candidates, a.iters),
+                                       encoding="utf-8")
     (out / "hasil.json").write_text(json.dumps({"best": {k: v for k, v in best.items() if k != "skill"},
                                                 "history": history,
                                                 "waktu": datetime.now().isoformat(timespec="seconds")},
@@ -162,6 +197,7 @@ def main():
     print(f"\nterbaik: latih {best['train']:.2f}, validasi {best['val']:.2f}")
     print(f"skill: {(out / 'skill.best.md').resolve()}")
     print(f"riwayat: {(out / 'hasil.json').resolve()}")
+    print(f"kartu: {(out / 'skill.card.md').resolve()}")
 
 
 if __name__ == "__main__":

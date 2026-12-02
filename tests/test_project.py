@@ -2,7 +2,7 @@
 import json, os, subprocess, sys, tempfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 PROJ = str(HERE / "project.py")
 MEM = str(HERE / "memory.py")
 

@@ -2,7 +2,7 @@
 import subprocess, sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "src"
 r = subprocess.run([sys.executable, "-I", str(HERE / "demo.py"), "--fast"],
                    text=True, capture_output=True, timeout=300)
 assert r.returncode == 0, r.stderr[-500:]
