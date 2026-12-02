@@ -10,6 +10,14 @@ def run(args):
     return subprocess.run([sys.executable, "-I", INSTALL] + args, text=True, capture_output=True)
 
 
+def setup_entry_for_test():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("install_under_test", HERE / "install.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.server_entry()
+
+
 def main():
     with tempfile.TemporaryDirectory() as d:
         cfg = Path(d)
@@ -36,6 +44,13 @@ def main():
         r = run(["--uninstall", "--dir", str(cfg)])
         data = json.loads(p.read_text(encoding="utf-8"))
         assert "lontar" not in data["mcpServers"] and "other" in data["mcpServers"], data
+
+        # mode biner: perintah harus memakai biner itu sendiri
+        sys.frozen = True
+        try:
+            assert setup_entry_for_test()["args"] == ["serve"]
+        finally:
+            del sys.frozen
     print("selftest install lulus")
 
 

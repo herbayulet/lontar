@@ -41,6 +41,9 @@ def config_path(directory=None):
 
 
 def server_entry():
+    # Saat dibungkus jadi .exe, perintahnya adalah biner itu sendiri, bukan python + skrip.
+    if getattr(sys, "frozen", False):
+        return {"command": sys.executable, "args": ["serve"]}
     return {"command": sys.executable, "args": [str(HERE / "memory.py"), "serve"]}
 
 
