@@ -1,0 +1,2 @@
+{"project": "example", "kind": "note", "title": "Decision: publish on Tuesdays", "body": "Publishing on Tuesdays keeps the queue clear before the weekend review.", "tags": "posting,calendar", "source": "manual", "confidence": 3, "visibility": "public"}
+{"project": "example", "kind": "bugfix", "title": "Export leaked private notes", "body": "The export command included private notes until visibility was checked in the query.", "tags": "bugfix,privacy", "source": "manual", "confidence": 4, "visibility": "public"}

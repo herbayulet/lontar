@@ -1,0 +1,9 @@
+{
+ "tasks": [
+  {"id": "t1", "prompt": "Ringkas catatan rapat menjadi tiga poin.", "expect": ["1", "2", "3"]},
+  {"id": "t2", "prompt": "Sebutkan dua risiko dari rencana ini.", "expect": ["risiko"]}
+ ],
+ "validation": [
+  {"id": "v1", "prompt": "Tulis ringkasan satu paragraf tanpa opini.", "expect": ["ringkasan"]}
+ ]
+}

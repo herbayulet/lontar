@@ -1,0 +1,12 @@
+# Jangan commit basis data atau hasil ekspor.
+memory.db
+memory.db-*
+memori/
+cadangan/
+memory/
+backup/
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

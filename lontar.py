@@ -1,0 +1,48 @@
+"""Satu pintu masuk untuk semua perintah Lontar.
+
+usage:
+  python lontar.py serve            # MCP untuk Claude Desktop (dipakai otomatis)
+  python lontar.py serve --http     # MCP lewat HTTP
+  python lontar.py install --claude # sambungkan ke Claude Desktop
+  python lontar.py dashboard        # buka dashboard
+  python lontar.py project --help
+  python lontar.py tasks --help
+  python lontar.py coach --help
+  python lontar.py arena --help
+  python lontar.py blueprint --help
+  python lontar.py news --help
+  python lontar.py local            # saran model sesuai spek mesin
+  python lontar.py setup            # siapkan Ollama
+
+Dibuat begini supaya bisa dibungkus jadi satu berkas .exe di Windows.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import arena, blueprint, coach, dashboard, install, local, memory, news, project, setup, tasks
+
+COMMANDS = {
+    "serve": memory, "install": install, "dashboard": dashboard,
+    "project": project, "tasks": tasks, "coach": coach, "arena": arena,
+    "blueprint": blueprint, "news": news,
+    "local": local, "setup": setup,
+}
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return
+    name = sys.argv[1]
+    if name not in COMMANDS:
+        print(f"perintah tidak dikenal: {name}\n")
+        print(__doc__)
+        sys.exit(1)
+    sys.argv = [f"lontar {name}"] + sys.argv[2:]
+    COMMANDS[name].main()
+
+
+if __name__ == "__main__":
+    main()
