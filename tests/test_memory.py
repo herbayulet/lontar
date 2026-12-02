@@ -45,19 +45,24 @@ def main():
         # MCP: initialize, tools/list, tools/call
         env = dict(os.environ, AGENT_HARNESS_HOME=str(home))
         lines = [
-            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+             "params": {"clientInfo": {"name": "claude-ai", "version": "9.9"}}},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
              "params": {"name": "memory_search", "arguments": {"query": "Flow"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+             "params": {"name": "memory_context", "arguments": {}}},
         ]
         r = subprocess.run([sys.executable, "-I", str(HERE / "memory.py"), "serve"],
                            input="\n".join(json.dumps(x) for x in lines) + "\n",
                            text=True, capture_output=True, env=env, timeout=60)
         out_lines = [json.loads(x) for x in r.stdout.splitlines() if x.strip()]
-        assert len(out_lines) == 3, r.stdout + r.stderr
+        assert len(out_lines) == 4, r.stdout + r.stderr
         assert out_lines[0]["result"]["serverInfo"]["name"] == "lontar-memory"
         assert any(t["name"] == "memory_search" for t in out_lines[1]["result"]["tools"])
         assert "Flow" in out_lines[2]["result"]["content"][0]["text"]
+        ctx = out_lines[3]["result"]["content"][0]["text"]
+        assert "claude-ai" in ctx and "catatan terakhir" in ctx, ctx
 
         # HTTP: tanpa token ditolak, dengan token menjawab
         import socket, time, urllib.request

@@ -9,6 +9,7 @@ usage:
   python3 harness/memory.py list [--limit 20]
   python3 harness/memory.py get 12
   python3 harness/memory.py stats
+  python3 harness/memory.py sessions [--limit 10]
   python3 harness/memory.py export --out harness/memori [--all]
   python3 harness/memory.py import-jsonl harness/memori/catatan.jsonl
   python3 harness/memory.py serve            # MCP stdio, untuk Claude Desktop, OpenCode, Cursor
@@ -42,6 +43,14 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS notes_hash ON notes(content_hash);
 CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(title, body, tags, content='notes', content_rowid='id');
+CREATE TABLE IF NOT EXISTS sessions (
+  id INTEGER PRIMARY KEY,
+  client TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  cwd TEXT NOT NULL DEFAULT '',
+  started_at TEXT NOT NULL,
+  last_tool TEXT NOT NULL DEFAULT ''
+);
 CREATE TRIGGER IF NOT EXISTS notes_ai AFTER INSERT ON notes BEGIN
   INSERT INTO notes_fts(rowid, title, body, tags) VALUES (new.id, new.title, new.body, new.tags);
 END;
@@ -116,6 +125,22 @@ def search(con, q, project="", tag="", limit=10, public_only=False):
         return con.execute(sql, a).fetchall()
 
 
+def note_session(con, client, version, cwd):
+    con.execute("insert into sessions(client,version,cwd,started_at,last_tool) values(?,?,?,?,?)",
+                (client, version, cwd, now(), ""))
+    con.commit()
+
+
+def touch_session(con, tool):
+    con.execute("update sessions set last_tool=? where id=(select max(id) from sessions)", (tool,))
+    con.commit()
+
+
+def last_session(con):
+    r = con.execute("select * from sessions order by id desc limit 1").fetchone()
+    return row_dict(r) if r else {}
+
+
 def row_dict(r):
     return {k: r[k] for k in r.keys()}
 
@@ -187,6 +212,9 @@ TOOLS = [
     {"name": "memory_stats",
      "description": "Ringkasan jumlah catatan.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "memory_context",
+     "description": "Kamu sedang dibuka dari mana, di folder apa, catatan terakhir apa. Panggil ini di awal sesi.",
+     "inputSchema": {"type": "object", "properties": {}}},
     {"name": "project_brief",
      "description": "Ringkasan proyek dalam beberapa ratus kata: jenis berkas, titik masuk, dokumen, tugas tertunda. "
                     "Pakai ini dulu sebelum membaca berkas satu per satu.",
@@ -215,10 +243,22 @@ def mcp_call(name, args):
     if name == "memory_get":
         r = con.execute("select * from notes where id=?", (int(args.get("id", 0)),)).fetchone()
         return {"content": [{"type": "text", "text": json.dumps(row_dict(r), ensure_ascii=False) if r else "not found"}]}
+    if name == "memory_context":
+        s = last_session(con)
+        rows = con.execute("select id,title,project,visibility from notes order by id desc limit 5").fetchall()
+        lines = [f"client: {s.get('client') or 'tidak dikenal'}"
+                 + (f" {s.get('version')}" if s.get("version") else ""),
+                 f"cwd: {s.get('cwd') or '-'}",
+                 f"session started: {s.get('started_at') or '-'}",
+                 "", "catatan terakhir:"]
+        lines += [f"#{r['id']} {r['title']}" for r in rows] or ["(kosong)"]
+        return {"content": [{"type": "text", "text": "\n".join(lines)}]}
     if name == "memory_stats":
         n = con.execute("select count(*) from notes").fetchone()[0]
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
-        return {"content": [{"type": "text", "text": f"{n} notes, {pub} public"}]}
+        last = last_session(con)
+        where = f", last client {last.get('client') or '-'}" if last else ""
+        return {"content": [{"type": "text", "text": f"{n} notes, {pub} public{where}"}]}
     if name in ("project_brief", "project_search"):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import project
@@ -244,12 +284,15 @@ def rpc(msg):
         return None
     try:
         if method == "initialize":
+            info = (msg.get("params") or {}).get("clientInfo") or {}
+            note_session(connect(), info.get("name", ""), info.get("version", ""), os.getcwd())
             result = {"protocolVersion": MCP_VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "lontar-memory", "version": "0.2.0"}}
+                      "serverInfo": {"name": "lontar-memory", "version": "0.3.0"}}
         elif method == "tools/list":
             result = {"tools": TOOLS}
         elif method == "tools/call":
             p = msg.get("params") or {}
+            touch_session(connect(), p.get("name", ""))
             result = mcp_call(p.get("name", ""), p.get("arguments") or {})
         elif method == "ping":
             result = {}
@@ -390,6 +433,11 @@ def main():
     if a.cmd == "get":
         r = connect().execute("select * from notes where id=?", (int(a.arg or 0),)).fetchone()
         print(json.dumps(row_dict(r), ensure_ascii=False, indent=1) if r else "not found")
+        return
+    if a.cmd == "sessions":
+        con = connect()
+        for r in con.execute("select * from sessions order by id desc limit ?", (a.limit,)):
+            print(f"#{r['id']} {r['started_at']} {r['client'] or '-'} {r['cwd'] or '-'} last_tool={r['last_tool'] or '-'}")
         return
     if a.cmd == "stats":
         con = connect()

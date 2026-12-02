@@ -173,6 +173,10 @@ Run `python3 src/local.py` to see what this machine can hold. It reads RAM and V
 
 `python src/memory.py serve --http` prints a URL and a token; it binds to `127.0.0.1` and rejects requests without `Authorization: Bearer`.
 
+## Session awareness
+
+`memory_context` tells the assistant which client is connected, in which folder, and what the last notes were. It cannot read the chat history of Claude Desktop, ChatGPT, or Gemini: those live behind app stores with no supported API. See [docs/SESSIONS.md](docs/SESSIONS.md) for what is and is not possible.
+
 ## Privacy
 
 - Local SQLite and local files. No telemetry.

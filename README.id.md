@@ -173,6 +173,10 @@ Jalankan `python3 src/local.py` untuk melihat kemampuan mesin ini. Dia membaca R
 
 `python src/memory.py serve --http` mencetak URL dan token; hanya mengikat `127.0.0.1` dan menolak permintaan tanpa `Authorization: Bearer`.
 
+## Kesadaran sesi
+
+`memory_context` memberi tahu klien mana yang terhubung, di folder mana, dan catatan terakhir apa. Dia tidak bisa membaca riwayat obrolan Claude Desktop, ChatGPT, atau Gemini: itu tersimpan di dalam aplikasi tanpa API resmi. Lihat [docs/SESSIONS.md](docs/SESSIONS.md) untuk batasnya.
+
 ## Privasi
 
 - SQLite dan berkas lokal. Tanpa telemetri.
