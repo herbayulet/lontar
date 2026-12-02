@@ -11,6 +11,7 @@ usage:
   python lontar.py arena --help
   python lontar.py blueprint --help
   python lontar.py news --help
+  python lontar.py demo
   python lontar.py local            # saran model sesuai spek mesin
   python lontar.py setup            # siapkan Ollama
 
@@ -21,12 +22,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import arena, blueprint, coach, dashboard, install, local, memory, news, project, setup, tasks
+import arena, blueprint, coach, dashboard, demo, install, local, memory, news, project, setup, tasks
 
 COMMANDS = {
     "serve": memory, "install": install, "dashboard": dashboard,
     "project": project, "tasks": tasks, "coach": coach, "arena": arena,
-    "blueprint": blueprint, "news": news,
+    "blueprint": blueprint, "news": news, "demo": demo,
     "local": local, "setup": setup,
 }
 

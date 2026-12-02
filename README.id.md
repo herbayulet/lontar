@@ -34,6 +34,7 @@ cd lontar
 python3 memory.py init
 python3 project.py index --project .
 python3 project.py brief --project .
+python3 demo.py --fast
 ```
 
 Di Windows pakai `python`, bukan `python3`.
@@ -111,7 +112,24 @@ python3 blueprint.py new --out docs/blueprint --name "Aplikasi Saya"
 python3 blueprint.py check --dir docs/blueprint
 ```
 
-BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Setiap bagian wajib diperiksa; bagian kosong membuat pemeriksaan gagal.
+| Berkas | Kepanjangan | Untuk apa |
+|---|---|---|
+| `BRD.md` | Business Requirements Document | Kenapa proyek ini ada, untuk siapa, dan apa arti berhasil |
+| `PRD.md` | Product Requirements Document | Apa yang dibangun, untuk pengguna mana, dengan metrik apa |
+| `SRS.md` | Software Requirements Specification | Kebutuhan fungsional dan nonfungsional yang bisa diuji |
+| `SAD.md` | Software Architecture Document | Keputusan arsitektur, komponen, keamanan, risiko |
+| `HLD.md` | High Level Design | Gambaran besar, alur data, deployment, observabilitas |
+| `LLD.md` | Low Level Design | Modul, fungsi, algoritma, penanganan galat |
+| `DDD.md` | Domain Driven Design | Bahasa bersama, entitas, agregat, batas domain |
+| `API.md` | API Specification | Endpoint, autentikasi, skema permintaan dan respons, galat |
+| `UIUX.md` | UI dan UX Specification | Alur, wireframe, tipografi, warna, aksesibilitas |
+| `TDD.md` | Test Design Document | Strategi unit, integrasi, end to end, dan kriteria keluar |
+| `TESTPLAN.md` | Test Plan | Matriks kasus, data, perangkat, jadwal, peran, pelaporan |
+| `DEVPLAN.md` | Development Plan | Tonggak, urutan, estimasi, definisi selesai |
+| `RUNBOOK.md` | Operations Runbook | Deploy, rollback, monitor, alarm, insiden umum |
+| `DRP.md` | Disaster Recovery Plan | RTO dan RPO, backup, uji pemulihan, komunikasi |
+
+Setiap bagian wajib diperiksa; bagian kosong membuat pemeriksaan gagal.
 
 ## Parameter, dengan bahasa sederhana
 

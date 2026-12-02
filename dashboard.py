@@ -78,23 +78,23 @@ def build(project=""):
     done = sum(1 for p in projects for t in p["tasks"] if t["status"] == "done")
     forced = sum(1 for p in projects for t in p["tasks"] if t["status"] == "forced")
     parts = [f"<h1>Lontar</h1>",
-             f'<p class="sub">Dashboard lokal, dibuat {esc(datetime.now().strftime("%d %b %Y %H:%M"))}</p>',
+             f'<p class="sub">Local dashboard, built {esc(datetime.now().strftime("%d %b %Y %H:%M"))}</p>',
              '<div class="grid">'
-             f'<div class="card"><b>{total}</b><span>tugas</span></div>'
-             f'<div class="card"><b>{done}</b><span>selesai bersih</span></div>'
-             f'<div class="card"><b>{forced}</b><span>selesai paksa</span></div>'
-             f'<div class="card"><b>{len(notes)}</b><span>catatan terbaru</span></div>'
+             f'<div class="card"><b>{total}</b><span>tasks</span></div>'
+             f'<div class="card"><b>{done}</b><span>clean done</span></div>'
+             f'<div class="card"><b>{forced}</b><span>forced</span></div>'
+             f'<div class="card"><b>{len(notes)}</b><span>recent notes</span></div>'
              '</div>']
 
-    parts.append("<h2>Proyek dan tugas</h2>")
+    parts.append("<h2>Projects and tasks</h2>")
     if not projects:
-        parts.append('<p class="empty">Belum ada daftar tugas.</p>')
+        parts.append('<p class="empty">No task lists yet.</p>')
     for p in projects:
         parts.append(f"<h3>{esc(p['slug'])}</h3>")
         if not p["tasks"]:
-            parts.append('<p class="empty">Belum ada tugas.</p>')
+            parts.append('<p class="empty">No tasks yet.</p>')
             continue
-        parts.append("<table><tr><th>#</th><th>Status</th><th>Judul</th><th>Bukti</th></tr>")
+        parts.append("<table><tr><th>#</th><th>Status</th><th>Title</th><th>Evidence</th></tr>")
         for t in p["tasks"]:
             st = t["status"]
             ev = t.get("evidence") or t.get("note") or ""
@@ -102,11 +102,11 @@ def build(project=""):
                          f'<td>{esc(t["title"])}</td><td class="ev">{esc(ev[:80])}</td></tr>')
         parts.append("</table>")
 
-    parts.append("<h2>Catatan terbaru</h2>")
+    parts.append("<h2>Recent notes</h2>")
     if not notes:
-        parts.append('<p class="empty">Belum ada catatan.</p>')
+        parts.append('<p class="empty">No notes yet.</p>')
     for n in notes:
-        vis = "" if n["visibility"] == "private" else " &middot; publik"
+        vis = "" if n["visibility"] == "private" else " &middot; public"
         parts.append(f'<div class="card note"><div>{esc(n["title"])}</div>'
                      f'<small>{esc(n["project"] or "-")} &middot; {esc(n["created_at"][:10])}{vis}</small>'
                      f'<div class="ev">{esc(n["body"][:180])}</div></div>')

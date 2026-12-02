@@ -42,7 +42,7 @@ DOCS = {
         "Prinsip", "Persona", "Alur pengguna", "Wireframe",
         "Tipografi", "Warna", "Komponen", "Aksesibilitas",
         "Status kosong dan galat"]),
-    "TDD": ("Technical Design Document", [
+    "TDD": ("Test Design Document", [
         "Lingkup", "Strategi", "Unit", "Integrasi",
         "End to end", "Data uji", "Lingkungan", "Kriteria keluar"]),
     "TESTPLAN": ("Test Plan", [

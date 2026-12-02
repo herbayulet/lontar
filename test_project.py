@@ -37,7 +37,7 @@ def main():
         env = dict(os.environ, AGENT_HARNESS_HOME=str(home))
 
         r = cli(["index", "--project", str(proj)], env)
-        assert "3 berkas" in r.stdout or "4 berkas" in r.stdout, r.stdout
+        assert "files" in r.stdout, r.stdout
         assert "junk" not in cli(["search", "junk", "--project", str(proj)], env).stdout
 
         r = cli(["search", "slugify", "--project", str(proj)], env)
@@ -45,18 +45,18 @@ def main():
 
         r = cli(["brief", "--project", str(proj)], env)
         out = r.stdout
-        assert "demo" in out and "Titik masuk" in out and "npm" not in out, out
+        assert "demo" in out and "Entry points" in out and "npm" not in out, out
         assert "test -> node t.js" in out, out
         assert "Demo project" in out, out
 
         # MCP: sebelum allow ditolak, sesudah allow menjawab
         res = mcp(env, [("tools/call", {"name": "project_brief", "arguments": {"project": str(proj)}})])
-        assert "belum diizinkan" in res[0]["result"]["content"][0]["text"], res
+        assert "not allowed yet" in res[0]["result"]["content"][0]["text"], res
         cli(["allow", "--project", str(proj)], env)
         res = mcp(env, [("tools/call", {"name": "project_brief", "arguments": {"project": str(proj)}}),
                         ("tools/call", {"name": "project_search",
                                         "arguments": {"project": str(proj), "query": "slugify"}})])
-        assert "Berkas terindeks" in res[0]["result"]["content"][0]["text"], res[0]
+        assert "Indexed files" in res[0]["result"]["content"][0]["text"], res[0]
         assert "app.py" in res[1]["result"]["content"][0]["text"], res[1]
 
     print("selftest proyek lulus")

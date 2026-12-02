@@ -25,10 +25,10 @@ def main():
         run(["add", "Rapat klien", "--manual"], proj, env)
 
         r = run(["check"], proj, env, ok=False)
-        assert "GAGAL" in r.stdout, r.stdout
+        assert "FAILED" in r.stdout, r.stdout
 
         r = run(["done", "1"], proj, env, ok=False)
-        assert "belum lulus" in r.stderr, r.stderr
+        assert "has not passed" in r.stderr, r.stderr
 
         (proj / "hasil.txt").write_text("ok", encoding="utf-8")
         r = run(["done", "1"], proj, env, ok=True)
@@ -36,17 +36,17 @@ def main():
 
         run(["done", "2"], proj, env, ok=True)
         r = run(["report"], proj, env, ok=True)
-        assert "2 selesai bersih" in r.stdout, r.stdout
+        assert "2 clean" in r.stdout, r.stdout
 
         # tugas ketiga: belum selesai, report harus gagal
         run(["add", "Belum dikerjakan", "--manual"], proj, env)
         r = run(["report"], proj, env, ok=False)
-        assert "1 belum" in r.stdout, r.stdout
+        assert "1 open" in r.stdout, r.stdout
 
         # selesai paksa dicatat terpisah
         run(["done", "3", "--force", "--note", "mepet deadline"], proj, env, ok=True)
         r = run(["report"], proj, env, ok=False)
-        assert "1 selesai paksa" in r.stdout, r.stdout
+        assert "1 forced" in r.stdout, r.stdout
 
     print("selftest tugas lulus")
 

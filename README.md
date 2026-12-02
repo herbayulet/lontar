@@ -34,6 +34,7 @@ cd lontar
 python3 memory.py init
 python3 project.py index --project .
 python3 project.py brief --project .
+python3 demo.py --fast
 ```
 
 Windows: `python` instead of `python3`.
@@ -111,7 +112,24 @@ python3 blueprint.py new --out docs/blueprint --name "My App"
 python3 blueprint.py check --dir docs/blueprint
 ```
 
-BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Every required section is enforced; empty sections fail the check.
+| File | Stands for | What it answers |
+|---|---|---|
+| `BRD.md` | Business Requirements Document | Why this exists, for whom, and what success means |
+| `PRD.md` | Product Requirements Document | What gets built, for which users, with what metrics |
+| `SRS.md` | Software Requirements Specification | Testable functional and non-functional requirements |
+| `SAD.md` | Software Architecture Document | Architecture decisions, components, security, risks |
+| `HLD.md` | High Level Design | Big picture, data flow, deployment, observability |
+| `LLD.md` | Low Level Design | Modules, functions, algorithms, error handling |
+| `DDD.md` | Domain Driven Design | Shared language, entities, aggregates, bounded contexts |
+| `API.md` | API Specification | Endpoints, auth, request and response schemas, errors |
+| `UIUX.md` | UI and UX Specification | Flows, wireframes, type, colour, accessibility |
+| `TDD.md` | Test Design Document | Unit, integration, end-to-end strategy and exit criteria |
+| `TESTPLAN.md` | Test Plan | Case matrix, data, devices, schedule, roles, reporting |
+| `DEVPLAN.md` | Development Plan | Milestones, order, estimates, definition of done |
+| `RUNBOOK.md` | Operations Runbook | Deploy, rollback, monitoring, alarms, common incidents |
+| `DRP.md` | Disaster Recovery Plan | RTO and RPO, backups, recovery drills, communication |
+
+Every required section is enforced; empty sections fail the check.
 
 ## Everything else
 

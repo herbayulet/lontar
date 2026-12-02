@@ -75,20 +75,20 @@ def cmd_add(a):
     path, proj = store(a.project)
     data = load(path)
     if not a.check and not a.manual:
-        sys.exit("tugas butuh --check <perintah> atau --manual")
+        sys.exit("a task needs --check <command> or --manual")
     tid = next_id(data)
     data["tasks"].append({"id": tid, "title": a.title, "check": a.check or "",
                           "manual": bool(a.manual), "status": "todo",
                           "evidence": "", "note": "", "created_at": now(), "updated_at": now()})
     save(path, data)
-    print(f"tugas #{tid} ditambah di {path}")
+    print(f"task #{tid} added at {path}")
 
 
 def cmd_list(a):
     path, _ = store(a.project)
     data = load(path)
     if not data["tasks"]:
-        print("belum ada tugas")
+        print("no tasks yet")
         return
     for t in data["tasks"]:
         print(f"#{t['id']:<3} {t['status']:<6} {t['title']}"
@@ -100,24 +100,24 @@ def cmd_check(a):
     data = load(path)
     picked = [t for t in data["tasks"] if a.id is None or t["id"] == a.id]
     if not picked:
-        sys.exit("tugas tidak ada")
+        sys.exit("task not found")
     failed = 0
     for t in picked:
         if t["manual"]:
-            print(f"#{t['id']} {t['title']}: manual, tidak bisa diperiksa mesin")
+            print(f"#{t['id']} {t['title']}: manual, cannot be machine-checked")
             continue
         ok, ev = run_check(t["check"], proj)
         t["evidence"] = ev
         t["updated_at"] = now()
         if ok and t["status"] == "todo":
             t["status"] = "done"
-            print(f"#{t['id']} lulus, ditandai selesai: {t['title']}")
+            print(f"#{t['id']} passed, marked done: {t['title']}")
         elif ok:
-            print(f"#{t['id']} lulus: {t['title']}")
+            print(f"#{t['id']} passed: {t['title']}")
         else:
             t["status"] = "todo"
             failed += 1
-            print(f"#{t['id']} GAGAL: {t['title']}  ({ev})")
+            print(f"#{t['id']} FAILED: {t['title']}  ({ev})")
     save(path, data)
     if failed:
         sys.exit(1)
@@ -128,7 +128,7 @@ def cmd_done(a):
     data = load(path)
     t = find(data, a.id)
     if not t:
-        sys.exit("tugas tidak ada")
+        sys.exit("task not found")
     if a.force:
         t.update(status="forced", note=a.note or "selesai paksa", updated_at=now())
     elif t["manual"]:
@@ -139,7 +139,7 @@ def cmd_done(a):
         t["updated_at"] = now()
         if not ok:
             save(path, data)
-            sys.exit(f"#{t['id']} belum lulus, status tidak diubah: {t['evidence']}")
+            sys.exit(f"#{t['id']} has not passed, status unchanged: {t['evidence']}")
         t["status"] = "done"
     save(path, data)
     print(f"#{t['id']} {t['status']}: {t['title']}")
@@ -150,10 +150,10 @@ def cmd_reopen(a):
     data = load(path)
     t = find(data, a.id)
     if not t:
-        sys.exit("tugas tidak ada")
+        sys.exit("task not found")
     t.update(status="todo", evidence="", updated_at=now())
     save(path, data)
-    print(f"#{t['id']} dibuka lagi")
+    print(f"#{t['id']} reopened")
 
 
 def cmd_report(a):
@@ -161,17 +161,17 @@ def cmd_report(a):
     data = load(path)
     rows = data["tasks"]
     if not rows:
-        print("belum ada tugas")
+        print("no tasks yet")
         return
-    print(f"proyek: {proj}")
-    print(f"{'id':>3}  {'status':<7} {'judul':<40} bukti")
+    print(f"project: {proj}")
+    print(f"{'id':>3}  {'status':<7} {'title':<40} evidence")
     for t in rows:
         title = t["title"][:38]
         ev = (t["evidence"] or t["note"] or "-")[:40]
         print(f"{t['id']:>3}  {t['status']:<7} {title:<40} {ev}")
     done = sum(1 for t in rows if t["status"] == "done")
     forced = sum(1 for t in rows if t["status"] == "forced")
-    print(f"\n{done} selesai bersih, {forced} selesai paksa, {len(rows) - done - forced} belum")
+    print(f"\n{done} clean, {forced} forced, {len(rows) - done - forced} open")
     if done != len(rows):
         sys.exit(1)
 

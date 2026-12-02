@@ -75,7 +75,7 @@ def put(con, body, title="", project="", tags="", kind="note", source="manual",
         confidence=3, visibility="private"):
     body = (body or "").strip()
     if not body:
-        raise ValueError("isi catatan kosong")
+        raise ValueError("note body is empty")
     title = (title or body.splitlines()[0])[:120]
     h = digest(title, body)
     if con.execute("select 1 from notes where content_hash=?", (h,)).fetchone():
@@ -206,32 +206,32 @@ def mcp_call(name, args):
         nid = put(con, args.get("body", ""), title=args.get("title", ""), project=args.get("project", ""),
                   tags=args.get("tags", ""), kind=args.get("kind", "note"),
                   visibility=args.get("visibility", "private"))
-        return {"content": [{"type": "text", "text": f"tersimpan #{nid}" if nid else "sudah ada, dilewati"}]}
+        return {"content": [{"type": "text", "text": f"saved #{nid}" if nid else "already exists, skipped"}]}
     if name == "memory_search":
         rows = search(con, args.get("query", ""), project=args.get("project", ""),
                       tag=args.get("tag", ""), limit=int(args.get("limit", 10)))
-        text = "\n\n".join(fmt(r) for r in rows) or "tidak ada hasil"
+        text = "\n\n".join(fmt(r) for r in rows) or "no results"
         return {"content": [{"type": "text", "text": text}]}
     if name == "memory_get":
         r = con.execute("select * from notes where id=?", (int(args.get("id", 0)),)).fetchone()
-        return {"content": [{"type": "text", "text": json.dumps(row_dict(r), ensure_ascii=False) if r else "tidak ada"}]}
+        return {"content": [{"type": "text", "text": json.dumps(row_dict(r), ensure_ascii=False) if r else "not found"}]}
     if name == "memory_stats":
         n = con.execute("select count(*) from notes").fetchone()[0]
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
-        return {"content": [{"type": "text", "text": f"{n} catatan, {pub} publik"}]}
+        return {"content": [{"type": "text", "text": f"{n} notes, {pub} public"}]}
     if name in ("project_brief", "project_search"):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import project
         proj = args.get("project", "")
         if not proj or not project.allowed(proj):
             return {"content": [{"type": "text", "text":
-                    "proyek belum diizinkan. Jalankan: python3 harness/project.py allow --project <path>"}]}
+                    "project not allowed yet. Run: python3 harness/project.py allow --project <path>"}]}
         if name == "project_brief":
             text = project.brief(proj)
         else:
             rows = project.search(proj, args.get("query", ""), int(args.get("limit", 8)))
             text = "\n".join(f"{r['path']} [{r['kind']}] {(r['symbols'] or r['headings'] or r['summary'] or '')[:160]}"
-                             for r in rows) or "tidak ada hasil"
+                             for r in rows) or "no results"
         return {"content": [{"type": "text", "text": text}]}
     raise ValueError(f"tool tidak dikenal: {name}")
 
@@ -372,12 +372,12 @@ def main():
 
     if a.cmd == "init":
         connect().close()
-        print(f"basis data siap: {DB}")
+        print(f"database ready: {DB}")
         return
     if a.cmd == "add":
         nid = put(connect(), a.arg or "", title=a.title, project=a.project, tags=a.tags,
                   kind=a.kind, confidence=a.confidence, visibility=a.visibility)
-        print(f"tersimpan #{nid}" if nid else "sudah ada, dilewati")
+        print(f"saved #{nid}" if nid else "already exists, skipped")
         return
     if a.cmd == "search":
         for r in search(connect(), a.arg or "", project=a.project, tag=a.tag, limit=a.limit):
@@ -389,22 +389,22 @@ def main():
         return
     if a.cmd == "get":
         r = connect().execute("select * from notes where id=?", (int(a.arg or 0),)).fetchone()
-        print(json.dumps(row_dict(r), ensure_ascii=False, indent=1) if r else "tidak ada")
+        print(json.dumps(row_dict(r), ensure_ascii=False, indent=1) if r else "not found")
         return
     if a.cmd == "stats":
         con = connect()
         n = con.execute("select count(*) from notes").fetchone()[0]
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
         proj = con.execute("select count(distinct project) from notes where project != ''").fetchone()[0]
-        print(f"{n} catatan, {pub} publik, {proj} proyek, basis data {DB}")
+        print(f"{n} notes, {pub} public, {proj} projects, database {DB}")
         return
     if a.cmd == "export":
         n, md, jsonl = export(connect(), a.out, include_private=a.all)
-        print(f"{n} catatan diekspor ke {md} dan {jsonl}")
+        print(f"{n} notes exported to {md} and {jsonl}")
         return
     if a.cmd == "import-jsonl":
         added, skipped = import_jsonl(connect(), a.arg or "")
-        print(f"impor selesai: {added} ditambah, {skipped} dilewati")
+        print(f"import done: {added} added, {skipped} skipped")
         return
     if a.cmd == "serve":
         if a.http:

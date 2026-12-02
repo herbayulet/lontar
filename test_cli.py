@@ -19,7 +19,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as d:
         r = run(["tasks", "list", "--project", d])
-        assert r.returncode == 0 and "belum ada tugas" in r.stdout, r.stdout
+        assert r.returncode == 0 and "no tasks yet" in r.stdout, r.stdout
 
     r = run(["tidakada"])
     assert r.returncode == 1 and "tidak dikenal" in r.stdout

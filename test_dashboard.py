@@ -25,7 +25,7 @@ def main():
         text = out.read_text(encoding="utf-8")
         assert "Tugas &lt;b&gt;serius&lt;/b&gt;" in text, "judul tugas tidak di-escape"
         assert "<script>alert" not in text, "skrip bocor"
-        assert "selesai bersih" in text and "2</b>" in text, text[:200]
+        assert "clean done" in text and "2</b>" in text, text[:200]
         assert "Catatan" in text
     print("selftest dashboard lulus")
 

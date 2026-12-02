@@ -94,11 +94,11 @@ def xlsx_info(p):
     try:
         from openpyxl import load_workbook
     except ImportError:
-        return "", "xlsx: pasang openpyxl untuk membaca nama sheet"
+        return "", "xlsx: install openpyxl to read sheet names"
     try:
         wb = load_workbook(p, read_only=True, data_only=True)
     except Exception as e:
-        return "", f"xlsx tidak terbaca: {e}"
+        return "", f"xlsx unreadable: {e}"
     parts = []
     for ws in wb.worksheets[:20]:
         head = next(ws.iter_rows(values_only=True), None) or ()
@@ -161,7 +161,7 @@ def index(project, force=False, quiet=False):
     con.commit()
     total = con.execute("select count(*) from files").fetchone()[0]
     if not quiet:
-        print(f"indeks {root}: {total} berkas, {changed} diperbarui, {len(gone)} dihapus")
+        print(f"index {root}: {total} files, {changed} updated, {len(gone)} removed")
     return total, changed
 
 
@@ -220,7 +220,7 @@ def brief(project):
     con = connect(root)
     rows = con.execute("select * from files").fetchall()
     if not rows:
-        return f"# {root.name}\n\nTidak ada berkas teks yang bisa diindeks."
+        return f"# {root.name}\n\nNo text files to index."
     kinds = {}
     for r in rows:
         kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
@@ -232,25 +232,25 @@ def brief(project):
     recent = sorted(rows, key=lambda r: r["mtime"], reverse=True)[:5]
     docs = [r for r in rows if r["kind"] == "md"][:3]
 
-    lines = [f"# {root.name}", "", f"Lokasi: {root}", f"Berkas terindeks: {len(rows)}"]
-    lines.append("Jenis: " + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items(), key=lambda x: -x[1])))
-    lines.append("Folder teratas: " + ", ".join(f"{k} ({v})" for k, v in sorted(top.items(), key=lambda x: -x[1])[:8]))
+    lines = [f"# {root.name}", "", f"Location: {root}", f"Indexed files: {len(rows)}"]
+    lines.append("Types: " + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items(), key=lambda x: -x[1])))
+    lines.append("Top folders: " + ", ".join(f"{k} ({v})" for k, v in sorted(top.items(), key=lambda x: -x[1])[:8]))
     if todos:
-        lines.append(f"Penanda TODO/FIXME di ringkasan: {todos}")
+        lines.append(f"TODO/FIXME markers: {todos}")
     ep = entry_points(root)
     if ep:
-        lines += ["", "## Titik masuk"] + [f"- {x}" for x in ep]
+        lines += ["", "## Entry points"] + [f"- {x}" for x in ep]
     if docs:
-        lines += ["", "## Dokumen"]
+        lines += ["", "## Documents"]
         for r in docs:
             lines.append(f"- {r['path']}: {(r['headings'] or r['summary'] or '')[:180]}")
-    lines += ["", "## Berkas terbaru"] + [f"- {r['path']}" for r in recent]
+    lines += ["", "## Recent files"] + [f"- {r['path']}" for r in recent]
     tasks_file = HOME / "projects" / slug_for(root) / "tasks.json"
     if tasks_file.exists():
         data = json.loads(tasks_file.read_text(encoding="utf-8"))
         open_tasks = [t for t in data.get("tasks", []) if t["status"] != "done"]
         if open_tasks:
-            lines += ["", "## Tugas belum selesai"]
+            lines += ["", "## Open tasks"]
             lines += [f"- #{t['id']} {t['title']}" for t in open_tasks[:10]]
     text = "\n".join(lines)
     return text[:6000]
@@ -296,12 +296,12 @@ def main():
     elif a.cmd == "brief":
         print(brief(a.project))
     elif a.cmd == "allow":
-        print("diizinkan untuk MCP:", allow(a.project))
+        print("allowed for MCP:", allow(a.project))
     elif a.cmd == "stats":
         con = connect(a.project)
         n = con.execute("select count(*) from files").fetchone()[0]
         last = con.execute("select v from meta where k='last_index'").fetchone()
-        print(f"{n} berkas, indeks terakhir {last['v'] if last else 'belum'}")
+        print(f"{n} files, last index {last['v'] if last else 'never'}")
     else:
         sys.exit(__doc__)
 
