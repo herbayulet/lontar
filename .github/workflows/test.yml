@@ -30,4 +30,5 @@ jobs:
           python tests/test_cli.py
           python tests/test_blueprint.py
           python tests/test_news.py
+          python tests/test_transcripts.py
           python tests/test_demo.py

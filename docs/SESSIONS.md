@@ -25,10 +25,10 @@ without guessing.
 | Which client is connected | Yes, from the MCP handshake |
 | Which project folder | Only as reliable as the server's working directory. Tools that take a `project` argument are exact |
 | Notes shared across clients | Yes, one database |
-| Recall a previous chat automatically | No. Nothing is recorded unless a note is written |
+| Recall a previous chat automatically | Partly: OpenCode and Claude Code keep local transcripts, and `memory_context` appends the last readable one |
 | Read Claude Desktop chat history | No. It lives in the app's internal store with no supported API |
 | Read ChatGPT or Gemini web history | No. Server side, not accessible |
-| Read local CLI transcripts | Possible and opt-in: Claude Code keeps JSONL, OpenCode keeps a SQLite database |
+| Read local CLI transcripts | Yes: Claude Code JSONL and the OpenCode SQLite database |
 
 ## Why automatic recall is not built in
 

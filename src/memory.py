@@ -215,6 +215,11 @@ TOOLS = [
     {"name": "memory_context",
      "description": "Kamu sedang dibuka dari mana, di folder apa, catatan terakhir apa. Panggil ini di awal sesi.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "recall_recent",
+     "description": "Ambil ringkasan transkrip lokal terakhir (OpenCode atau Claude Code) untuk sebuah folder. "
+                    "Kosong berarti klien itu tidak menyimpan riwayat yang bisa dibaca.",
+     "inputSchema": {"type": "object", "properties": {
+         "project": {"type": "string"}, "lines": {"type": "integer"}}, "required": ["project"]}},
     {"name": "project_brief",
      "description": "Ringkasan proyek dalam beberapa ratus kata: jenis berkas, titik masuk, dokumen, tugas tertunda. "
                     "Pakai ini dulu sebelum membaca berkas satu per satu.",
@@ -252,6 +257,14 @@ def mcp_call(name, args):
                  f"session started: {s.get('started_at') or '-'}",
                  "", "catatan terakhir:"]
         lines += [f"#{r['id']} {r['title']}" for r in rows] or ["(kosong)"]
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import transcripts
+            recent = transcripts.digest(transcripts.recall(s.get("cwd") or os.getcwd(), sessions=1, lines=6))
+            if recent:
+                lines += ["", "transkrip terakhir yang bisa dibaca:", recent[:1200]]
+        except Exception:
+            pass
         return {"content": [{"type": "text", "text": "\n".join(lines)}]}
     if name == "memory_stats":
         n = con.execute("select count(*) from notes").fetchone()[0]
@@ -259,6 +272,12 @@ def mcp_call(name, args):
         last = last_session(con)
         where = f", last client {last.get('client') or '-'}" if last else ""
         return {"content": [{"type": "text", "text": f"{n} notes, {pub} public{where}"}]}
+    if name == "recall_recent":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import transcripts
+        text = transcripts.digest(transcripts.recall(args.get("project", ""),
+                                                     sessions=1, lines=int(args.get("lines", 8))))
+        return {"content": [{"type": "text", "text": text or "tidak ada transkrip lokal untuk folder ini"}]}
     if name in ("project_brief", "project_search"):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import project

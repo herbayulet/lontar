@@ -175,7 +175,7 @@ Jalankan `python3 src/local.py` untuk melihat kemampuan mesin ini. Dia membaca R
 
 ## Kesadaran sesi
 
-`memory_context` memberi tahu klien mana yang terhubung, di folder mana, dan catatan terakhir apa. Dia tidak bisa membaca riwayat obrolan Claude Desktop, ChatGPT, atau Gemini: itu tersimpan di dalam aplikasi tanpa API resmi. Lihat [docs/SESSIONS.md](docs/SESSIONS.md) untuk batasnya.
+`memory_context` memberi tahu klien mana yang terhubung, di folder mana, dan catatan terakhir apa. Di OpenCode dan Claude Code, dia juga menambahkan transkrip lokal terakhir yang bisa dibaca, jadi sesi baru bisa melanjutkan dari titik sebelumnya. Dia tidak bisa membaca riwayat obrolan Claude Desktop, ChatGPT, atau Gemini: itu tersimpan di dalam aplikasi tanpa API resmi. Lihat [docs/SESSIONS.md](docs/SESSIONS.md) untuk batasnya.
 
 ## Privasi
 
