@@ -3,7 +3,7 @@
 Every MCP client sends its name and version when it connects. Lontar stores that,
 plus the working directory of the server process and a timestamp.
 
-The `memory_context` tool returns:
+The `session_context` tool (previously `memory_context`) returns:
 
 ```
 client: Claude Desktop 1.4
@@ -25,16 +25,28 @@ without guessing.
 | Which client is connected | Yes, from the MCP handshake |
 | Which project folder | Only as reliable as the server's working directory. Tools that take a `project` argument are exact |
 | Notes shared across clients | Yes, one database |
-| Recall a previous chat automatically | Partly: OpenCode and Claude Code keep local transcripts, and `memory_context` appends the last readable one |
+| Recall a previous chat automatically | Partly: OpenCode and Claude Code keep local transcripts; the hook appends the last readable one, and `session_context` returns it on demand |
 | Read Claude Desktop chat history | No. It lives in the app's internal store with no supported API |
 | Read ChatGPT or Gemini web history | No. Server side, not accessible |
 | Read local CLI transcripts | Yes: Claude Code JSONL and the OpenCode SQLite database |
+| Record the current prompt | Yes, when the plugin is installed: one append. `LONTAR_CAPTURE=0` turns it off |
 
-## Why automatic recall is not built in
+## What runs automatically
+
+With the OpenCode plugin installed, two things happen without a daemon:
+
+1. At session start, one short `<lontar>` block is added: project brief, last few
+   notes, and the tail of the last readable chat.
+2. On each prompt, the text is appended to `prompts` in `memory.db`: first 2000
+   characters, duplicate lines skipped, oldest rows pruned after 5000.
+
+Both are one local process call and one insert. The transcript reader takes the
+last 256 KB of a file, not the whole file. If the hook fails, the client keeps
+working without memory.
+
+## Why it does not read every app
 
 Reading another app's private store is brittle: it breaks on updates, can capture
-things you did not mean to keep, and may violate the app's terms. The alternative
-is explicit and survives updates: one short note at the end of a task.
-
-If transcript import is added later, it will be a separate command, off by default,
-with a clear list of what it reads.
+things you did not mean to keep, and may violate the app's terms. Lontar reads
+only what the client writes to disk in a documented location. Everything else is
+an explicit note.

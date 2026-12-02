@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS sessions (
   started_at TEXT NOT NULL,
   last_tool TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS prompts (
+  id INTEGER PRIMARY KEY,
+  session TEXT NOT NULL DEFAULT '',
+  client TEXT NOT NULL DEFAULT '',
+  project TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  content_hash TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS prompts_recent ON prompts(project, id DESC);
 CREATE TRIGGER IF NOT EXISTS notes_ai AFTER INSERT ON notes BEGIN
   INSERT INTO notes_fts(rowid, title, body, tags) VALUES (new.id, new.title, new.body, new.tags);
 END;
@@ -72,8 +82,33 @@ def connect(path=DB):
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
+    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA synchronous=NORMAL")
+    con.execute("PRAGMA busy_timeout=3000")
     con.executescript(SCHEMA)
     return con
+
+
+def capture_prompt(con, body, project="", client="", session="", keep=5000):
+    """Simpan satu prompt user. Satu insert, tanpa model, tanpa embedding.
+
+    Duplikat berurutan dilewati. Baris lama dipangkas supaya database tidak
+    tumbuh tanpa batas. Panjang disimpan maksimal 2000 karakter.
+    """
+    body = (body or "").strip()
+    if not body or os.environ.get("LONTAR_CAPTURE") == "0":
+        return None
+    body = body[:2000]
+    h = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
+    last = con.execute("select content_hash from prompts order by id desc limit 1").fetchone()
+    if last and last["content_hash"] == h:
+        return None
+    cur = con.execute("insert into prompts(session,client,project,body,content_hash,created_at)"
+                      " values(?,?,?,?,?,?)",
+                      (session, client, project, body, h, now()))
+    con.execute("delete from prompts where id <= (select max(id) - ? from prompts)", (keep,))
+    con.commit()
+    return cur.lastrowid
 
 
 def digest(title, body):
@@ -145,6 +180,42 @@ def row_dict(r):
     return {k: r[k] for k in r.keys()}
 
 
+def begin_text(con, project="", notes=5, chat_lines=6, max_chars=2400):
+    """Teks pendek untuk disuntik di awal sesi: proyek, catatan terakhir, obrolan terakhir.
+
+    Biaya: satu query SQLite, satu pembacaan transkrip lokal bila ada. Tidak ada
+    model, tidak ada embedding, tidak ada proses latar belakang.
+    """
+    lines = ["<lontar>", "Local project context. No cloud. No model call."]
+    if project:
+        lines.append(f"project: {project}")
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import project as project_mod
+            if project_mod.allowed(project):
+                brief = project_mod.brief(project)
+                lines += ["brief:", brief[:700]]
+        except Exception:
+            pass
+    rows = con.execute("select id,title,project,created_at from notes order by id desc limit ?",
+                       (notes,)).fetchall()
+    if rows:
+        lines.append("recent notes:")
+        lines += [f"#{r['id']} {r['created_at'][:10]} {r['title']}" for r in rows]
+    else:
+        lines.append("recent notes: none")
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import transcripts
+        chat = transcripts.digest(transcripts.recall(project, sessions=1, lines=chat_lines))
+        if chat:
+            lines += ["last readable chat:", chat[:900]]
+    except Exception:
+        pass
+    lines.append("</lontar>")
+    return "\n".join(lines)[:max_chars]
+
+
 def fmt(r):
     tags = f" [{r['tags']}]" if r["tags"] else ""
     vis = "" if r["visibility"] == "private" else " (public)"
@@ -195,29 +266,31 @@ def import_jsonl(con, path):
 # ---------- MCP stdio ----------
 
 TOOLS = [
-    {"name": "memory_add",
-     "description": "Simpan satu catatan ke ingatan lokal.",
+    {"name": "remember",
+     "description": "Simpan satu catatan singkat tentang keputusan, alasan, atau temuan. "
+                    "Panggil setelah tugas selesai, bukan di setiap giliran.",
      "inputSchema": {"type": "object", "properties": {
          "body": {"type": "string"}, "title": {"type": "string"}, "project": {"type": "string"},
          "tags": {"type": "string"}, "kind": {"type": "string"}, "visibility": {"type": "string"}},
          "required": ["body"]}},
-    {"name": "memory_search",
-     "description": "Cari catatan. Pakai sebelum membaca ulang berkas.",
+    {"name": "recall",
+     "description": "Cari catatan yang pernah disimpan. Pakai sebelum membaca ulang berkas.",
      "inputSchema": {"type": "object", "properties": {
          "query": {"type": "string"}, "project": {"type": "string"}, "tag": {"type": "string"},
          "limit": {"type": "integer"}}, "required": ["query"]}},
-    {"name": "memory_get",
-     "description": "Ambil satu catatan berdasarkan id.",
+    {"name": "read_note",
+     "description": "Buka isi lengkap satu catatan berdasarkan id.",
      "inputSchema": {"type": "object", "properties": {"id": {"type": "integer"}}, "required": ["id"]}},
-    {"name": "memory_stats",
-     "description": "Ringkasan jumlah catatan.",
+    {"name": "memory_status",
+     "description": "Berapa catatan tersimpan, berapa yang publik, dan kapan catatan terakhir dibuat.",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "memory_context",
-     "description": "Kamu sedang dibuka dari mana, di folder apa, catatan terakhir apa. Panggil ini di awal sesi.",
+    {"name": "session_context",
+     "description": "Panggil pertama kali di sesi baru: klien apa yang terhubung, di folder apa, "
+                    "catatan terakhir apa, dan obrolan terakhir yang bisa dibaca dari disk.",
      "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "recall_recent",
-     "description": "Ambil ringkasan transkrip lokal terakhir (OpenCode atau Claude Code) untuk sebuah folder. "
-                    "Kosong berarti klien itu tidak menyimpan riwayat yang bisa dibaca.",
+    {"name": "read_last_chat",
+     "description": "Baca ringkasan obrolan terakhir yang tersimpan lokal (OpenCode atau Claude Code) "
+                    "untuk sebuah folder. Kosong berarti klien itu tidak menyimpan riwayat yang bisa dibaca.",
      "inputSchema": {"type": "object", "properties": {
          "project": {"type": "string"}, "lines": {"type": "integer"}}, "required": ["project"]}},
     {"name": "project_brief",
@@ -232,23 +305,31 @@ TOOLS = [
          "required": ["project", "query"]}},
 ]
 
+# Nama lama tetap diterima supaya konfigurasi yang sudah ada tidak rusak.
+ALIASES = {
+    "memory_add": "remember", "memory_search": "recall", "memory_get": "read_note",
+    "memory_stats": "memory_status", "memory_context": "session_context",
+    "recall_recent": "read_last_chat",
+}
+
 
 def mcp_call(name, args):
+    name = ALIASES.get(name, name)
     con = connect()
-    if name == "memory_add":
+    if name == "remember":
         nid = put(con, args.get("body", ""), title=args.get("title", ""), project=args.get("project", ""),
                   tags=args.get("tags", ""), kind=args.get("kind", "note"),
                   visibility=args.get("visibility", "private"))
         return {"content": [{"type": "text", "text": f"saved #{nid}" if nid else "already exists, skipped"}]}
-    if name == "memory_search":
+    if name == "recall":
         rows = search(con, args.get("query", ""), project=args.get("project", ""),
                       tag=args.get("tag", ""), limit=int(args.get("limit", 10)))
         text = "\n\n".join(fmt(r) for r in rows) or "no results"
         return {"content": [{"type": "text", "text": text}]}
-    if name == "memory_get":
+    if name == "read_note":
         r = con.execute("select * from notes where id=?", (int(args.get("id", 0)),)).fetchone()
         return {"content": [{"type": "text", "text": json.dumps(row_dict(r), ensure_ascii=False) if r else "not found"}]}
-    if name == "memory_context":
+    if name == "session_context":
         s = last_session(con)
         rows = con.execute("select id,title,project,visibility from notes order by id desc limit 5").fetchall()
         lines = [f"client: {s.get('client') or 'tidak dikenal'}"
@@ -266,13 +347,13 @@ def mcp_call(name, args):
         except Exception:
             pass
         return {"content": [{"type": "text", "text": "\n".join(lines)}]}
-    if name == "memory_stats":
+    if name == "memory_status":
         n = con.execute("select count(*) from notes").fetchone()[0]
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
         last = last_session(con)
         where = f", last client {last.get('client') or '-'}" if last else ""
         return {"content": [{"type": "text", "text": f"{n} notes, {pub} public{where}"}]}
-    if name == "recall_recent":
+    if name == "read_last_chat":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import transcripts
         text = transcripts.digest(transcripts.recall(args.get("project", ""),
@@ -425,6 +506,8 @@ def main():
     ap.add_argument("--visibility", default="private", choices=["private", "public"])
     ap.add_argument("--tag", default="")
     ap.add_argument("--limit", type=int, default=10)
+    ap.add_argument("--client", default="")
+    ap.add_argument("--session", default="")
     ap.add_argument("--out", default="harness/memori")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--http", action="store_true", help="serve: pakai HTTP, bukan stdio")
@@ -463,7 +546,18 @@ def main():
         n = con.execute("select count(*) from notes").fetchone()[0]
         pub = con.execute("select count(*) from notes where visibility='public'").fetchone()[0]
         proj = con.execute("select count(distinct project) from notes where project != ''").fetchone()[0]
-        print(f"{n} notes, {pub} public, {proj} projects, database {DB}")
+        prompts = con.execute("select count(*) from prompts").fetchone()[0]
+        print(f"{n} notes, {pub} public, {proj} projects, {prompts} prompts, database {DB}")
+        return
+    if a.cmd == "begin":
+        con = connect()
+        note_session(con, a.client or "cli", "", a.project or os.getcwd())
+        print(begin_text(con, a.project or os.getcwd(), notes=a.limit))
+        return
+    if a.cmd == "prompt":
+        body = a.arg if a.arg else sys.stdin.read()
+        pid = capture_prompt(connect(), body, project=a.project, client=a.client, session=a.session)
+        print(f"prompt #{pid}" if pid else "skipped")
         return
     if a.cmd == "export":
         n, md, jsonl = export(connect(), a.out, include_private=a.all)

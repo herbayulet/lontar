@@ -33,6 +33,13 @@ def main():
         assert len(m.search(con, "Flow")) == 1
         assert m.search(con, "tidakada") == []
 
+        # Prompt capture: satu insert, duplikat berurutan dilewati, panjang dibatasi.
+        assert m.capture_prompt(con, "ingat ini", project="drama") == 1
+        assert m.capture_prompt(con, "ingat ini", project="drama") is None
+        assert m.capture_prompt(con, "x" * 3000, project="drama") == 2
+        assert con.execute("select length(body) from prompts where id=2").fetchone()[0] == 2000
+        assert "recent notes" in m.begin_text(con, "", notes=3)
+
         out = Path(d) / "out"
         n, md, jsonl = m.export(con, out)
         assert n == 1 and "Rahasia" not in md.read_text(encoding="utf-8")
@@ -49,20 +56,23 @@ def main():
              "params": {"clientInfo": {"name": "claude-ai", "version": "9.9"}}},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
-             "params": {"name": "memory_search", "arguments": {"query": "Flow"}}},
+             "params": {"name": "recall", "arguments": {"query": "Flow"}}},
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
-             "params": {"name": "memory_context", "arguments": {}}},
+             "params": {"name": "session_context", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+             "params": {"name": "memory_search", "arguments": {"query": "Flow"}}},
         ]
         r = subprocess.run([sys.executable, "-I", str(HERE / "memory.py"), "serve"],
                            input="\n".join(json.dumps(x) for x in lines) + "\n",
                            text=True, capture_output=True, env=env, timeout=60)
         out_lines = [json.loads(x) for x in r.stdout.splitlines() if x.strip()]
-        assert len(out_lines) == 4, r.stdout + r.stderr
+        assert len(out_lines) == 5, r.stdout + r.stderr
         assert out_lines[0]["result"]["serverInfo"]["name"] == "lontar-memory"
-        assert any(t["name"] == "memory_search" for t in out_lines[1]["result"]["tools"])
+        assert any(t["name"] == "recall" for t in out_lines[1]["result"]["tools"])
         assert "Flow" in out_lines[2]["result"]["content"][0]["text"]
         ctx = out_lines[3]["result"]["content"][0]["text"]
         assert "claude-ai" in ctx and "catatan terakhir" in ctx, ctx
+        assert "Flow" in out_lines[4]["result"]["content"][0]["text"], "alias lama rusak"
 
         # HTTP: tanpa token ditolak, dengan token menjawab
         import socket, time, urllib.request

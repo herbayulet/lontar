@@ -1,10 +1,28 @@
-# Lontar
+<p align="center">
+  <img src="assets/wordmark.svg" alt="Lontar: work that proves itself" width="560">
+</p>
 
-**Project control plane for AI assistants.** Not another chat-memory plugin.
+<p align="center">
+  <a href="https://github.com/herbayulet/lontar/actions/workflows/test.yml"><img src="https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg" alt="Test status"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/idle-23%20MB-2f6f5e" alt="About 23 MB idle">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-e0a15c" alt="License: MIT"></a>
+</p>
 
-Most tools of this kind record what you said. Lontar tracks what your project *is*: a file index, a task list that only turns green when a machine check passes, design documents that must be complete, and a training loop that improves a skill and proves it with numbers.
+<p align="center">
+  <strong>A local control plane for AI-assisted work.</strong><br>
+  Not another chat-memory plugin.
+</p>
 
-Memory is one module here, not the whole product. Because everything is served over MCP, Claude Desktop, OpenCode, Cursor, and Zed read the same state.
+Most tools of this kind record what you said. Lontar tracks what your project *is*:
+a file index, a task list that only turns green when a machine check passes,
+design documents that must be complete, and a training loop that improves a skill
+and proves it with numbers.
+
+Memory is one module here, not the whole product. Everything is served over MCP,
+so Claude Desktop, OpenCode, Cursor, and Zed read the same state. And nothing runs
+in the background: no daemon, no watcher, no embedding model, no GPU. One MCP
+process uses about 23 MB idle.
 
 
 
@@ -34,6 +52,15 @@ Python standard library only. Windows, macOS, Linux. No cloud, no account, no AP
 ## Quick start
 
 ```bash
+npx lontar install --opencode   # writes the MCP entry and the hook plugin
+```
+
+Then reopen OpenCode. On the next session it injects a short project context and
+records your prompt locally, with no model call.
+
+Python only, without npm:
+
+```bash
 git clone https://github.com/herbayulet/lontar
 cd lontar
 python3 src/memory.py init
@@ -49,7 +76,7 @@ Windows: `python` instead of `python3`.
 | | Chat memory tools | Lontar |
 |---|---|---|
 | What is stored | prompts and summaries | project state, tasks, checks, skills |
-| When it is written | on every turn | when a task ends, one short note |
+| When it is written | on every turn, summarized | prompts appended as-is; one short note when a task ends |
 | What proves it worked | nothing | exit codes, scores, `arena.json` |
 | Scope | one app | every MCP client |
 | Can it say "all tasks done" wrongly | yes | no, the report stays red |

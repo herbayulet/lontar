@@ -3,6 +3,7 @@
 usage:
   python lontar.py serve            # MCP untuk Claude Desktop (dipakai otomatis)
   python lontar.py serve --http     # MCP lewat HTTP
+  python lontar.py install --opencode # MCP + hook plugin untuk OpenCode
   python lontar.py install --claude # sambungkan ke Claude Desktop
   python lontar.py dashboard        # buka dashboard
   python lontar.py project --help

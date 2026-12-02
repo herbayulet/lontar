@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Lontar">
+  <rect width="128" height="128" rx="28" fill="#0f1115"/>
+  <g transform="translate(34 30)">
+    <rect x="2" y="2" width="56" height="66" rx="6" fill="#e0a15c" opacity="0.15"/>
+    <rect x="8" y="8" width="46" height="54" rx="4" fill="none" stroke="#e0a15c" stroke-width="3"/>
+    <path d="M17 25h28M17 35h28M17 45h19" stroke="#e0a15c" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

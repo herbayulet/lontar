@@ -18,7 +18,8 @@ from pathlib import Path
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build",
              ".next", ".tokensave", "jobs", ".cache", "target", "vendor", ".idea", ".vscode",
-             "graphify-out", ".opencode", "coverage"}
+             "graphify-out", ".opencode", "coverage", ".claude", ".serena", ".cursor", ".codex",
+             ".agent"}
 TEXT_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".md", ".txt", ".json",
             ".yml", ".yaml", ".toml", ".ini", ".cfg", ".css", ".html", ".sql", ".sh",
             ".go", ".rs", ".java", ".php", ".rb", ".csv", ".xml", ".env.example"}

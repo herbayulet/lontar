@@ -83,6 +83,103 @@ def disconnect_claude(directory=None):
     return p
 
 
+def opencode_dir():
+    return Path(os.environ.get("OPENCODE_CONFIG_DIR") or (Path.home() / ".config" / "opencode"))
+
+
+def _json_object_end(text, start):
+    """Index of the closing brace of the object that starts at `start`, skipping strings and comments."""
+    depth, i, in_str, esc = 0, start, False, False
+    while i < len(text):
+        c = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "/" and i + 1 < len(text) and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            i = len(text) if nl < 0 else nl
+            continue
+        elif c == "/" and i + 1 < len(text) and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            i = len(text) if end < 0 else end + 1
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def install_opencode(directory=None, python=None):
+    """Tambah entri MCP `lontar` dan plugin hook ke OpenCode, tanpa merusak komentar."""
+    d = Path(directory or opencode_dir())
+    config = next((p for p in (d / "opencode.jsonc", d / "opencode.json") if p.exists()), None)
+    if not config:
+        raise SystemExit(f"konfigurasi OpenCode tidak ditemukan di {d}. Jalankan OpenCode sekali dulu.")
+    text = config.read_text(encoding="utf-8")
+    if '"lontar"' not in text:
+        idx = text.find('"mcp"')
+        open_idx = text.find("{", idx) if idx >= 0 else -1
+        end = _json_object_end(text, open_idx) if open_idx >= 0 else -1
+        if end < 0:
+            raise SystemExit('bagian "mcp" tidak ditemukan. Tambahkan manual, lihat docs/INSTALL.md.')
+        inner = text[open_idx + 1:end]
+        entry = (f'\n    "lontar": {{"type": "local", "command": '
+                 f'[{json.dumps(python or sys.executable)}, {json.dumps(str(HERE / "memory.py"))}, "serve"]}}')
+        if inner.strip():
+            text = text[:end] + "," + entry + text[end:]
+        else:
+            text = text[:open_idx + 1] + entry + "\n  " + text[end:]
+        backup(config)
+        config.write_text(text, encoding="utf-8")
+
+    plugin_dir = d / "plugins" / "lontar"
+    plugin_dir.mkdir(parents=True, exist_ok=True)
+    src = HERE.parent / "integrations" / "opencode" / "plugin.js"
+    code = src.read_text(encoding="utf-8").replace(
+        'const INSTALLED_HOME = "__LONTAR_HOME__";',
+        f'const INSTALLED_HOME = {json.dumps(str(HERE.parent))};')
+    (plugin_dir / "index.js").write_text(code, encoding="utf-8")
+    (plugin_dir / "package.json").write_text(
+        json.dumps({"name": "lontar-opencode-plugin", "type": "module", "private": True}, indent=2),
+        encoding="utf-8")
+    return config, plugin_dir
+
+
+def uninstall_opencode(directory=None):
+    d = Path(directory or opencode_dir())
+    config = next((p for p in (d / "opencode.jsonc", d / "opencode.json") if p.exists()), None)
+    removed = False
+    if config:
+        text = config.read_text(encoding="utf-8")
+        marker = '"lontar"'
+        if marker in text:
+            start = text.find(marker)
+            brace = text.find("{", start)
+            end = _json_object_end(text, brace)
+            if end > 0:
+                line_start = text.rfind("\n", 0, start)
+                line_end = text.find("\n", end)
+                text = text[:line_start] + text[line_end:]
+                backup(config)
+                config.write_text(text, encoding="utf-8")
+                removed = True
+    plugin_dir = d / "plugins" / "lontar"
+    if plugin_dir.exists():
+        import shutil as _shutil
+        _shutil.rmtree(plugin_dir)
+        removed = True
+    return removed
+
+
 def make_launcher(directory=None):
     d = Path(directory or desktop_dir())
     d.mkdir(parents=True, exist_ok=True)
@@ -108,6 +205,7 @@ def make_launcher(directory=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--claude", action="store_true")
+    ap.add_argument("--opencode", action="store_true")
     ap.add_argument("--launcher", action="store_true")
     ap.add_argument("--uninstall", action="store_true")
     ap.add_argument("--check", action="store_true")
@@ -123,7 +221,15 @@ def main():
     if a.uninstall:
         p = disconnect_claude(a.dir)
         print(f"entri {NAME} dilepas dari {p}" if p else "konfigurasi Claude tidak ditemukan")
+        if uninstall_opencode(a.dir or None):
+            print("OpenCode: entri MCP dan plugin lontar dilepas")
         return
+
+    if a.opencode:
+        config, plugin = install_opencode(a.dir or None)
+        print(f"OpenCode disambungkan: {config}")
+        print(f"plugin hook dipasang: {plugin}")
+        print("Buka ulang OpenCode. Hook akan menyuntik konteks dan merekam prompt.")
 
     if a.claude:
         p, b = connect_claude(a.dir)
@@ -136,7 +242,7 @@ def main():
         f = make_launcher()
         print(f"pintasan dashboard dibuat: {f}")
 
-    if not (a.claude or a.launcher):
+    if not (a.claude or a.opencode or a.launcher):
         print(__doc__)
 
 

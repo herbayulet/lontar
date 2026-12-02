@@ -53,6 +53,19 @@ def opencode_texts(db, project="", sessions=2, lines=8):
     return out
 
 
+def read_tail(path, limit=262_144):
+    """Baca ekor berkas saja. Transkrip bisa puluhan MB; kita hanya butuh baris terakhir."""
+    try:
+        size = path.stat().st_size
+        with path.open("rb") as f:
+            if size > limit:
+                f.seek(size - limit)
+                f.readline()  # buang baris pertama yang mungkin terpotong
+            return f.read().decode("utf-8", errors="ignore")
+    except OSError:
+        return ""
+
+
 def claude_texts(root, project="", sessions=2, lines=8):
     """Ambil potongan teks dari transkrip JSONL Claude Code."""
     root = Path(root)
@@ -61,10 +74,10 @@ def claude_texts(root, project="", sessions=2, lines=8):
     files = sorted(root.glob("*/*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
     out = []
     for f in files:
-        if project and project.strip("/") not in str(f) and project.strip("/") not in f.read_text(errors="ignore")[:2000]:
+        if project and project.strip("/") not in str(f) and project.strip("/") not in read_tail(f, 4096):
             continue
         rows = []
-        for line in f.read_text(errors="ignore").splitlines():
+        for line in read_tail(f).splitlines():
             try:
                 ev = json.loads(line)
             except json.JSONDecodeError:

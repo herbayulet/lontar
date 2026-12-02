@@ -13,22 +13,16 @@ jobs:
         python: ["3.10", "3.12"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Run tests
+        shell: bash
         run: |
-          python tests/test_memory.py
-          python tests/test_tasks.py
-          python tests/test_project.py
-          python tests/test_dashboard.py
-          python tests/test_local.py
-          python tests/test_coach.py
-          python tests/test_arena.py
-          python tests/test_install.py
-          python tests/test_cli.py
-          python tests/test_blueprint.py
-          python tests/test_news.py
-          python tests/test_transcripts.py
-          python tests/test_demo.py
+          set -e
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            python "$t" || { echo "::error file=$t,line=1::test failed on ${{ matrix.os }} py${{ matrix.python }}"; exit 1; }
+            echo "::endgroup::"
+          done
