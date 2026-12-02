@@ -1,0 +1,59 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python test_memory.py
+      - run: python test_tasks.py
+      - run: python test_project.py
+      - run: python test_dashboard.py
+      - run: python test_coach.py
+      - run: python test_install.py
+      - run: python test_cli.py
+
+  binary:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: lontar-windows.exe
+          - os: macos-latest
+            artifact: lontar-macos
+          - os: ubuntu-latest
+            artifact: lontar-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --name lontar lontar.py
+      - name: Rename
+        shell: bash
+        run: |
+          cp dist/lontar* "${{ matrix.artifact }}" 2>/dev/null || cp dist/lontar.exe "${{ matrix.artifact }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: ${{ matrix.artifact }}
