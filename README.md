@@ -1,28 +1,48 @@
-# Lontar
+<p align="center">
+  <img src="assets/wordmark.svg" alt="Lontar" width="560">
+</p>
 
-**One local memory for every AI assistant.** Claude Desktop, OpenCode, Cursor, Zed, and anything else that speaks MCP can read and write the same notes.
+<p align="center">
+  Every assistant keeps its own memory. Lontar gives them one notebook, on your machine.<br>
+  Claude Desktop, OpenCode, Cursor, Zed read and write the same notes.<br>
+  Python standard library only. No cloud, no account, no API key.
+</p>
 
-No cloud. No account. No API key. Python standard library only.
+<p align="center">
+  <a href="https://github.com/herbayulet/lontar/actions/workflows/test.yml"><img alt="test" src="https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
+  <a href="https://github.com/herbayulet/lontar/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/herbayulet/lontar"></a>
+</p>
 
-[![test](https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/lontar/actions/workflows/test.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/downloads/)
+<p align="center">
+  English | <a href="README.id.md">Bahasa Indonesia</a>
+</p>
 
-Bahasa Indonesia: [README.id.md](README.id.md)
+<p align="center">
+  <img src="assets/flow.svg" alt="brief, search, work, note" width="860">
+</p>
 
-## The problem
+**Remember the decision, not the transcript.**
 
-Every assistant keeps its own memory. Claude remembers one thing, ChatGPT another, your editor a third. You repeat yourself, and the context you built last month is gone.
+```
+session 1   memory_add     "publish on Tuesdays, queue is empty before review"  -> #12
+session 2   memory_search  "publish"                                             -> #12 hit
+```
 
-## The fix
+The agent writes one short note when a task ends. Next week, in another app, it searches that note instead of asking you to explain again.
 
-One SQLite file on your machine, served to every assistant through a local MCP server.
+## Why this exists
 
-- **Search that works.** Full-text search, not substring guessing.
-- **Private by default.** Each note is `private` unless you mark it `public`.
-- **Safe export.** One command produces Markdown for humans and JSONL for re-import. Private notes never leave.
-- **No lock-in.** Plain SQLite, plain Markdown, plain JSON. Read it with any tool.
-- **No dependencies.** No pip install, no virtualenv. Python 3.10 or newer.
+- **One memory, many assistants.** Notes are served over MCP, so Claude Desktop, OpenCode, Cursor, and Zed share the same file.
+- **Cheap by design.** One note per task, under 700 characters. No prompt logging, no transcript dumping.
+- **Nothing leaves the machine.** Local SQLite, local files, no telemetry.
+- **No dependencies.** No pip install, no virtualenv, no Node, no build step.
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Assistants talk to Lontar over MCP; Lontar stores memory, project index, tasks, docs in one SQLite file" width="880">
+</p>
 
 ## Quick start
 
@@ -36,27 +56,24 @@ python3 memory.py search "publish"
 
 Windows: use `python` instead of `python3`.
 
-That is it. Your notes live in `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` on Windows).
+Notes live in `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` on Windows). Change it with `AGENT_HARNESS_HOME`.
 
 ## Connect an assistant
 
-Server command:
+| Assistant | Reads local folders | Setup |
+|---|---|---|
+| Claude Desktop | yes | `python install.py --claude`, then restart |
+| OpenCode | yes | add the MCP entry from the docs |
+| Cursor, Zed | yes | same stdio command |
+| Claude web, ChatGPT web, Gemini app | no | upload an export instead |
+| ChatGPT desktop | remote only | public HTTPS tunnel plus a paid plan |
 
-```
-python3 /absolute/path/to/lontar/memory.py serve
-```
-
-### Claude Desktop
-
-Edit `claude_desktop_config.json`:
-
-- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+Claude Desktop config, written for you by the installer:
 
 ```json
 {
   "mcpServers": {
-    "memory": {
+    "lontar": {
       "command": "python3",
       "args": ["/absolute/path/to/lontar/memory.py", "serve"]
     }
@@ -64,184 +81,78 @@ Edit `claude_desktop_config.json`:
 }
 ```
 
-Restart Claude Desktop. Four tools appear: `memory_add`, `memory_search`, `memory_get`, `memory_stats`.
+For remote clients, `python memory.py serve --http` prints a URL and a token. It binds to `127.0.0.1` and refuses requests without `Authorization: Bearer <token>`.
 
-### OpenCode
+## What is inside
 
-In `~/.config/opencode/opencode.jsonc`:
+| Command | What it does |
+|---|---|
+| `memory.py` | Notes with FTS5 search, MCP stdio and HTTP |
+| `project.py` | Index a folder: symbols, headings, summaries. `brief` prints a few hundred words instead of dumping files |
+| `tasks.py` | A task is done only when its check exits 0. `--force` is recorded separately |
+| `dashboard.py` | One static HTML page with tasks and recent notes |
+| `blueprint.py` | 14 design docs: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP |
+| `coach.py` | Rewrite a skill from its failures, keep the rewrite only if validation improves |
+| `arena.py` | Head-to-head: original skill vs coached skill vs an opponent. Exit 0 only on a real win |
+| `news.py` | Weekly digest from official RSS. No scraping, no paid API |
+| `local.py`, `setup.py` | Detect RAM and VRAM, suggest an Ollama model that fits |
+| `install.py` | Writes the Claude Desktop config, with a backup, no admin rights |
 
-```jsonc
-{
-  "mcp": {
-    "memory": {
-      "type": "local",
-      "command": ["python3", "/absolute/path/to/lontar/memory.py", "serve"]
-    }
-  }
-}
-```
-
-### Cursor and Zed
-
-Same stdio command. Cursor: `~/.cursor/mcp.json`. Zed: `settings.json`, section `context_servers`.
-
-### ChatGPT desktop
-
-ChatGPT desktop talks to remote MCP endpoints, not local processes. For now, export Markdown and paste it into the chat. A small HTTP bridge is on the roadmap.
-
-### Remote assistants (HTTP)
+### Tasks that cannot lie
 
 ```bash
-python3 memory.py serve --http
-```
-
-It prints the URL and a token. The token is stored in `~/.agent-harness/http_token` and must be sent as `Authorization: Bearer <token>`. It binds to `127.0.0.1` only, so nothing is exposed to your network by default.
-
-ChatGPT desktop cannot reach localhost. To use it, put a public HTTPS tunnel in front of this server (for example `cloudflared tunnel --url http://127.0.0.1:8765`), then register that HTTPS URL as a connector with the bearer token.
-
-## Task ledger that cannot lie
-
-Hand an agent five tasks and it may finish the easy one and call it done. This ledger fixes that: a task is marked done only when a machine check says so.
-
-```bash
-python3 tasks.py add "Client report ready" --check "test -f report.pdf" --project .
-python3 tasks.py add "Call the accountant" --manual --project .
+python3 tasks.py add "Client report ready" --check "test -f report.pdf"
 python3 tasks.py check
 python3 tasks.py report
 ```
 
-- `check` runs the command inside the project. Exit code 0 means pass.
-- `done` refuses to change the status if the check fails.
-- `--force` records `forced`, never `done`, so a pressured shortcut stays visible.
-- `report` prints every task with evidence and exits non-zero while anything is unfinished.
+A model can claim five tasks are finished. This ledger cannot: unfinished tasks keep the report red.
 
-Agents should read the table and repeat it instead of writing "all complete".
-
-## Understand a project without dumping it
-
-```bash
-python3 project.py index --project .
-python3 project.py search "build_prompt"
-python3 project.py brief --project .
-python3 project.py allow --project .    # let MCP tools read this folder
-```
-
-- The index stores file paths, symbols, Markdown headings, and a short summary. Never the whole content.
-- `brief` prints a few hundred words: file types, entry points, key docs, recent files, unfinished tasks.
-- Refresh is automatic. Every `brief` or `search` checks modification times and reparses only changed files. No scheduler, no cron, no Actions.
-- Only folders added with `allow` can be read through MCP. `.env`, private keys, `node_modules`, and build output are skipped.
-
-## Dashboard
-
-```bash
-python3 dashboard.py --out dashboard.html
-```
-
-One static file with every project's task table and the latest notes. Open it in any browser. No server, no external assets, all values escaped.
-
-## Which local model fits this machine?
-
-```bash
-python3 local.py
-```
-
-It reads RAM and VRAM, then prints a size class and an Ollama command that fits. No download, no configuration. MoE models are mentioned separately because they load all parameters even though only a few are active per token.
-
-## Coach: make a skill better with tests
-
-```bash
-python3 coach.py --skill skill.md --tasks tasks.json --out runs/today
-```
-
-It runs your tasks with the current skill, asks the model to rewrite the skill from its failures, then keeps the rewrite only when the validation score improves. Train and validation sets are separate, so the skill cannot just memorise the checks. Output: `skill.best.md` plus a score history.
-
-Any agent CLI works: pass `--cmd` and use `$COACH_PROMPT` where the prompt goes.
-
-## Arena: only claim better with numbers
-
-```bash
-python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --repeat 2
-```
-
-It compares three things on the same validation tasks: the original skill, the skill produced by this coach, and optionally a skill produced by another tool. The exit code is 0 only when the coach wins by at least `--min-gain` and does not lose to the opponent. `arena.json` keeps the numbers.
-
-The opponent is any command that reads `COACH_TASKS` and `COACH_SKILL` and writes its result to `COACH_OUT`, so a SkillOpt adapter can be plugged in without changing this repo. No head-to-head has been run yet; the README will only claim a win after `arena.json` says so.
-
-## Design documents with a completeness gate
+### Design docs with a gate
 
 ```bash
 python3 blueprint.py new --out docs/blueprint --name "My App"
 python3 blueprint.py check --dir docs/blueprint
 ```
 
-Creates fourteen skeletons: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Each has its required sections. `check` fails while any section is missing or still empty, so "the docs are done" becomes a machine answer, not an opinion. Wire it into the task ledger:
-
-```bash
-python3 tasks.py add "Design docs complete" --check "python3 blueprint.py check --dir docs/blueprint"
-```
-
-## Weekly news digest without paid APIs
-
-```bash
-python3 news.py --out research --days 7
-```
-
-Reads official RSS feeds listed in `news-sources.json`, deduplicates by link, keeps at most six items per source, and writes `research/YYYY-MM-DD.md`. No scraping, no paid API, no account.
-
-The included GitHub Actions workflow runs it every Monday and commits the digest. That is the only automation that needs a cloud machine, because your laptop does not have to be on.
-
-## Platforms
-
-| | Linux | macOS | Windows |
-|---|---|---|---|
-| Tested in CI | yes | yes | yes |
-| Python 3.10+ | yes | yes | yes |
-| MCP stdio | yes | yes | yes |
-
-## Everyday commands
-
-```bash
-python3 memory.py add "text" --tags a,b --project work --visibility public
-python3 memory.py search "query" --project work --limit 5
-python3 memory.py list --limit 20
-python3 memory.py get 12
-python3 memory.py stats
-```
-
-## Export
-
-```bash
-python3 memory.py export --out ./memory
-```
-
-Produces `catatan.md` and `catatan.jsonl` with public notes only.
-
-```bash
-python3 memory.py export --out ./backup --all     # local backup, do not publish
-python3 memory.py import-jsonl ./memory/catatan.jsonl
-```
+`check` fails while a required section is missing or empty, so "the docs are done" becomes a machine answer.
 
 ## Privacy
 
 - Everything stays on your machine. No telemetry.
 - Notes are private unless marked `public`.
-- Do not commit `memory.db`. Binary, and it may hold private notes.
-- Check the export folder before you push it anywhere.
+- Only folders added with `project.py allow` can be read through MCP.
+- `.env`, private keys, `node_modules`, and build output are skipped by the indexer.
+- Do not commit `memory.db`. Export Markdown and JSONL instead.
 
-## Roadmap
+## Platforms
 
-- Tag filters and saved searches.
-- Optional embedding search that still runs offline.
-- A one-file installer for people who never open a terminal.
+| | Linux | macOS | Windows |
+|---|---|---|---|
+| Tests in CI | yes | yes | yes |
+| Python 3.10+ | yes | yes | yes |
+| One-file binary | yes | yes | yes |
 
-## Test
+## FAQ
+
+**Is this a model?** No. It stores and serves context. The model stays whatever you already use.
+
+**Does it make my assistant smarter?** It removes the need to re-explain. It does not raise the model's reasoning ceiling.
+
+**Can ChatGPT web read my folders?** No. That is a limit of the product, not of Lontar. Export notes and upload them instead.
+
+**Why not just a Markdown file?** You can use one. Lontar adds search, project index, task checks, and one shared store for several apps.
+
+**What about self-learning?** Two real forms: notes that persist, and `coach.py` rewriting a skill from measured failures. Model weights do not change.
+
+## Contributing
+
+Issues and pull requests are welcome. Run the tests before sending a patch:
 
 ```bash
-python3 test_memory.py
+for t in test_*.py; do python3 "$t" || break; done
 ```
-
-The same test runs on Linux, macOS, and Windows in CI.
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
