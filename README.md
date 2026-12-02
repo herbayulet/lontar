@@ -1,48 +1,30 @@
-<p align="center">
-  <img src="assets/wordmark.svg" alt="Lontar" width="560">
-</p>
+# Lontar
 
-<p align="center">
-  Every assistant keeps its own memory. Lontar gives them one notebook, on your machine.<br>
-  Claude Desktop, OpenCode, Cursor, Zed read and write the same notes.<br>
-  Python standard library only. No cloud, no account, no API key.
-</p>
+**Project control plane for AI assistants.** Not another chat-memory plugin.
 
-<p align="center">
-  <a href="https://github.com/herbayulet/lontar/actions/workflows/test.yml"><img alt="test" src="https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg">
-  <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
-  <a href="https://github.com/herbayulet/lontar/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/herbayulet/lontar"></a>
-</p>
+Most tools of this kind record what you said. Lontar tracks what your project *is*: a file index, a task list that only turns green when a machine check passes, design documents that must be complete, and a training loop that improves a skill and proves it with numbers.
 
-<p align="center">
-  English | <a href="README.id.md">Bahasa Indonesia</a>
-</p>
+Memory is one module here, not the whole product. Because everything is served over MCP, Claude Desktop, OpenCode, Cursor, and Zed read the same state.
 
-<p align="center">
-  <img src="assets/flow.svg" alt="brief, search, work, note" width="860">
-</p>
+Python standard library only. Windows, macOS, Linux. No cloud, no account, no API key.
 
-**Remember the decision, not the transcript.**
+[![test](https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/lontar/actions/workflows/test.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)
 
-```
-session 1   memory_add     "publish on Tuesdays, queue is empty before review"  -> #12
-session 2   memory_search  "publish"                                             -> #12 hit
-```
+[Bahasa Indonesia](README.id.md)
 
-The agent writes one short note when a task ends. Next week, in another app, it searches that note instead of asking you to explain again.
+## What it actually does
 
-## Why this exists
-
-- **One memory, many assistants.** Notes are served over MCP, so Claude Desktop, OpenCode, Cursor, and Zed share the same file.
-- **Cheap by design.** One note per task, under 700 characters. No prompt logging, no transcript dumping.
-- **Nothing leaves the machine.** Local SQLite, local files, no telemetry.
-- **No dependencies.** No pip install, no virtualenv, no Node, no build step.
-
-<p align="center">
-  <img src="assets/architecture.svg" alt="Assistants talk to Lontar over MCP; Lontar stores memory, project index, tasks, docs in one SQLite file" width="880">
-</p>
+| Capability | The point |
+|---|---|
+| **Project index and brief** | A few hundred words about the repo instead of dumping 50 files |
+| **Task ledger** | `done` only when its check exits 0. `--force` is recorded, never hidden |
+| **Design docs gate** | Fourteen documents; `check` fails while a section is empty |
+| **Skill training loop** | Rewrite a skill from measured failures, keep it only if validation improves |
+| **Arena** | Head-to-head numbers. Exit 0 only on a real win |
+| **Shared memory** | One SQLite file, served to every MCP client |
+| **Weekly digest** | Official RSS, no scraping, no paid API |
 
 ## Quick start
 
@@ -50,109 +32,144 @@ The agent writes one short note when a task ends. Next week, in another app, it 
 git clone https://github.com/herbayulet/lontar
 cd lontar
 python3 memory.py init
-python3 memory.py add "Decision: publish on Tuesdays" --tags posting --project drama
-python3 memory.py search "publish"
+python3 project.py index --project .
+python3 project.py brief --project .
 ```
 
-Windows: use `python` instead of `python3`.
+Windows: `python` instead of `python3`.
 
-Notes live in `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` on Windows). Change it with `AGENT_HARNESS_HOME`.
+## Why not just chat memory
 
-## Connect an assistant
-
-| Assistant | Reads local folders | Setup |
+| | Chat memory tools | Lontar |
 |---|---|---|
-| Claude Desktop | yes | `python install.py --claude`, then restart |
-| OpenCode | yes | add the MCP entry from the docs |
-| Cursor, Zed | yes | same stdio command |
-| Claude web, ChatGPT web, Gemini app | no | upload an export instead |
-| ChatGPT desktop | remote only | public HTTPS tunnel plus a paid plan |
+| What is stored | prompts and summaries | project state, tasks, checks, skills |
+| When it is written | on every turn | when a task ends, one short note |
+| What proves it worked | nothing | exit codes, scores, `arena.json` |
+| Scope | one app | every MCP client |
+| Can it say "all tasks done" wrongly | yes | no, the report stays red |
 
-Claude Desktop config, written for you by the installer:
+If you only want a notebook for conversations, a smaller tool is fine. Lontar is for work that has to finish and be verified.
 
-```json
-{
-  "mcpServers": {
-    "lontar": {
-      "command": "python3",
-      "args": ["/absolute/path/to/lontar/memory.py", "serve"]
-    }
-  }
-}
-```
+<p align="center">
+  <img src="assets/architecture.svg" alt="Assistants talk to Lontar over MCP; Lontar holds memory, project index, tasks, and docs in one SQLite file" width="880">
+</p>
 
-For remote clients, `python memory.py serve --http` prints a URL and a token. It binds to `127.0.0.1` and refuses requests without `Authorization: Bearer <token>`.
+## Tasks that cannot lie
 
-## What is inside
-
-| Command | What it does |
-|---|---|
-| `memory.py` | Notes with FTS5 search, MCP stdio and HTTP |
-| `project.py` | Index a folder: symbols, headings, summaries. `brief` prints a few hundred words instead of dumping files |
-| `tasks.py` | A task is done only when its check exits 0. `--force` is recorded separately |
-| `dashboard.py` | One static HTML page with tasks and recent notes |
-| `blueprint.py` | 14 design docs: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP |
-| `coach.py` | Rewrite a skill from its failures, keep the rewrite only if validation improves |
-| `arena.py` | Head-to-head: original skill vs coached skill vs an opponent. Exit 0 only on a real win |
-| `news.py` | Weekly digest from official RSS. No scraping, no paid API |
-| `local.py`, `setup.py` | Detect RAM and VRAM, suggest an Ollama model that fits |
-| `install.py` | Writes the Claude Desktop config, with a backup, no admin rights |
-
-### Tasks that cannot lie
+Giving an agent five tasks and getting only the easiest one finished is a harness bug, not a model bug. The ledger fixes it.
 
 ```bash
 python3 tasks.py add "Client report ready" --check "test -f report.pdf"
+python3 tasks.py add "Call the accountant" --manual
 python3 tasks.py check
 python3 tasks.py report
 ```
 
-A model can claim five tasks are finished. This ledger cannot: unfinished tasks keep the report red.
+- `check` runs the command inside the project. Exit 0 means pass.
+- `done` refuses to change status when the check fails.
+- `--force` records `forced`, so a pressured shortcut stays visible.
+- `report` exits non-zero while anything is unfinished.
 
-### Design docs with a gate
+## Training loop for skills
+
+<p align="center">
+  <img src="assets/coach.svg" alt="Skill training loop: run tasks, collect failures, rewrite candidates, validation gate, accept or reject, emit skill.card.md" width="900">
+</p>
+
+```bash
+python3 coach.py --skill skill.md --tasks tasks.json --out runs/today --candidates 2
+```
+
+1. Run the training tasks with the current skill.
+2. Ask the model for several rewrites based on the failures.
+3. Score every candidate on training and on a held-out validation set.
+4. Keep a candidate only when validation improves, or when it ties with fewer tokens.
+5. Emit `skill.best.md` and `skill.card.md`.
+
+The card is the receipt:
+
+```
+| Tugas latih            | 8 |
+| Tugas validasi         | 3 |
+| Kandidat diterima      | 2 |
+| Skor latih akhir       | 0.88 |
+| Skor validasi akhir    | 0.67 |
+```
+
+Then put it against the original skill and, if you have one, another tool:
+
+```bash
+python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "your-tool"
+```
+
+`arena.py` exits 0 only when your coached skill wins by `--min-gain` and does not lose to the opponent. No numbers, no claim.
+
+## Documents that must be complete
 
 ```bash
 python3 blueprint.py new --out docs/blueprint --name "My App"
 python3 blueprint.py check --dir docs/blueprint
 ```
 
-`check` fails while a required section is missing or empty, so "the docs are done" becomes a machine answer.
+BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Every required section is enforced; empty sections fail the check.
+
+## Everything else
+
+| Command | Purpose |
+|---|---|
+| `memory.py` | Notes, FTS5 search, MCP stdio and HTTP with a bearer token |
+| `project.py` | Folder index: symbols, headings, summaries. `allow` controls MCP access |
+| `dashboard.py` | One static HTML page: task tables and recent notes |
+| `news.py` | Weekly RSS digest, deduplicated, six items per source |
+| `local.py`, `setup.py` | Detect RAM and VRAM, suggest an Ollama model that fits |
+| `install.py` | Write the Claude Desktop config, with backup, no admin rights |
+
+## Parameters, in plain words
+
+<p align="center">
+  <img src="assets/brain.svg" alt="Dense model lights every weight; mixture of experts loads every weight but activates only a few per token" width="900">
+</p>
+
+A parameter is a weight: one learned number. The graph above draws groups of weights as points and connections as lines.
+
+- **Dense** uses every weight for every token.
+- **Mixture of experts** loads every weight but routes each token through a few experts. It saves compute, not memory.
+- More parameters do not automatically mean smarter. Training data and architecture decide most of it.
+
+Run `python3 local.py` to see what this machine can hold. It reads RAM and VRAM, then prints a size class and an Ollama command. On a 16 GB laptop with no dedicated GPU you get a 4B to 8B class at Q4, not a trillion-parameter model.
+
+## Which assistants can read local files
+
+| Assistant | Local folders | How |
+|---|---|---|
+| Claude Desktop | yes | `python install.py --claude`, restart |
+| OpenCode | yes | add the MCP entry |
+| Cursor, Zed | yes | same stdio command |
+| Claude web, ChatGPT web, Gemini app | no | upload an export |
+| ChatGPT desktop | remote only | HTTPS tunnel plus a paid plan |
+
+`python memory.py serve --http` prints a URL and a token; it binds to `127.0.0.1` and rejects requests without `Authorization: Bearer`.
 
 ## Privacy
 
-- Everything stays on your machine. No telemetry.
+- Local SQLite and local files. No telemetry.
 - Notes are private unless marked `public`.
-- Only folders added with `project.py allow` can be read through MCP.
-- `.env`, private keys, `node_modules`, and build output are skipped by the indexer.
-- Do not commit `memory.db`. Export Markdown and JSONL instead.
+- Only folders added with `project.py allow` are readable through MCP.
+- The indexer skips `.env`, private keys, `node_modules`, and build output.
+- Never commit `memory.db`.
 
-## Platforms
-
-| | Linux | macOS | Windows |
-|---|---|---|---|
-| Tests in CI | yes | yes | yes |
-| Python 3.10+ | yes | yes | yes |
-| One-file binary | yes | yes | yes |
-
-## FAQ
-
-**Is this a model?** No. It stores and serves context. The model stays whatever you already use.
-
-**Does it make my assistant smarter?** It removes the need to re-explain. It does not raise the model's reasoning ceiling.
-
-**Can ChatGPT web read my folders?** No. That is a limit of the product, not of Lontar. Export notes and upload them instead.
-
-**Why not just a Markdown file?** You can use one. Lontar adds search, project index, task checks, and one shared store for several apps.
-
-**What about self-learning?** Two real forms: notes that persist, and `coach.py` rewriting a skill from measured failures. Model weights do not change.
-
-## Contributing
-
-Issues and pull requests are welcome. Run the tests before sending a patch:
+## Test
 
 ```bash
 for t in test_*.py; do python3 "$t" || break; done
 ```
 
+The same suite runs on Linux, macOS, and Windows in CI.
+
+## Status
+
+Early. Memory, project index, tasks, dashboard, coach, arena, blueprint, and news are implemented and tested. The arena has not yet been run against another skill optimizer, so no comparative claim is made anywhere in this repository.
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT.

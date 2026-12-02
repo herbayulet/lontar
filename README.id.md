@@ -1,48 +1,30 @@
-<p align="center">
-  <img src="assets/wordmark.svg" alt="Lontar" width="560">
-</p>
+# Lontar
 
-<p align="center">
-  Tiap asisten punya ingatannya sendiri. Lontar memberi mereka satu buku catatan, di mesinmu.<br>
-  Claude Desktop, OpenCode, Cursor, dan Zed membaca serta menulis catatan yang sama.<br>
-  Hanya pustaka bawaan Python. Tanpa cloud, tanpa akun, tanpa kunci API.
-</p>
+**Project control plane untuk asisten AI.** Bukan plugin ingatan obrolan.
 
-<p align="center">
-  <a href="https://github.com/herbayulet/lontar/actions/workflows/test.yml"><img alt="test" src="https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="lisensi" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg">
-  <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
-  <a href="https://github.com/herbayulet/lontar/stargazers"><img alt="bintang" src="https://img.shields.io/github/stars/herbayulet/lontar"></a>
-</p>
+Kebanyakan alat sejenis merekam apa yang kamu ucapkan. Lontar melacak apa proyekmu *sebenarnya*: indeks berkas, daftar tugas yang baru hijau kalau pemeriksa mesin lulus, dokumen perancangan yang wajib lengkap, dan siklus latihan yang memperbaiki skill lalu membuktikannya dengan angka.
 
-<p align="center">
-  <a href="README.md">English</a> | Bahasa Indonesia
-</p>
+Ingatan hanyalah satu modul di sini, bukan seluruh produk. Karena semuanya disajikan lewat MCP, Claude Desktop, OpenCode, Cursor, dan Zed membaca state yang sama.
 
-<p align="center">
-  <img src="assets/flow.svg" alt="ringkas, cari, kerja, catat" width="860">
-</p>
+Hanya pustaka bawaan Python. Windows, macOS, Linux. Tanpa cloud, tanpa akun, tanpa kunci API.
 
-**Ingat keputusannya, bukan transkripnya.**
+[![test](https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/lontar/actions/workflows/test.yml)
+[![lisensi](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![python](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)
 
-```
-sesi 1   memory_add     "terbit hari Selasa, antrean kosong sebelum review"  -> #12
-sesi 2   memory_search  "terbit"                                            -> #12 ketemu
-```
+[English](README.md)
 
-Agen menulis satu catatan pendek saat tugas selesai. Minggu depan, di aplikasi lain, dia mencari catatan itu daripada meminta kamu menjelaskan ulang.
+## Yang benar-benar dilakukan
 
-## Kenapa dibuat
-
-- **Satu ingatan, banyak asisten.** Catatan disajikan lewat MCP, jadi Claude Desktop, OpenCode, Cursor, dan Zed memakai berkas yang sama.
-- **Hemat sejak desain.** Satu catatan per tugas, di bawah 700 karakter. Tanpa merekam prompt, tanpa menyalin transkrip.
-- **Tidak keluar dari mesin.** SQLite lokal, berkas lokal, tanpa telemetri.
-- **Tanpa dependensi.** Tidak perlu pip install, virtualenv, Node, atau proses build.
-
-<p align="center">
-  <img src="assets/architecture.svg" alt="Asisten berbicara ke Lontar lewat MCP; Lontar menyimpan ingatan, indeks proyek, tugas, dan dokumen dalam satu berkas SQLite" width="880">
-</p>
+| Kemampuan | Intinya |
+|---|---|
+| **Indeks dan ringkasan proyek** | Beberapa ratus kata tentang repo, bukan menyalin 50 berkas |
+| **Daftar tugas** | `done` hanya kalau pemeriksanya keluar 0. `--force` dicatat, tidak disembunyikan |
+| **Gerbang dokumen** | Empat belas dokumen; `check` gagal selama ada bagian kosong |
+| **Siklus latihan skill** | Tulis ulang skill dari kegagalan terukur, simpan hanya kalau validasi naik |
+| **Arena** | Angka adu kepala. Keluar 0 hanya kalau benar-benar menang |
+| **Ingatan bersama** | Satu berkas SQLite untuk semua klien MCP |
+| **Ringkasan mingguan** | RSS resmi, tanpa scraping, tanpa API berbayar |
 
 ## Mulai cepat
 
@@ -50,109 +32,144 @@ Agen menulis satu catatan pendek saat tugas selesai. Minggu depan, di aplikasi l
 git clone https://github.com/herbayulet/lontar
 cd lontar
 python3 memory.py init
-python3 memory.py add "Keputusan: terbit hari Selasa" --tags posting --project drama
-python3 memory.py search "terbit"
+python3 project.py index --project .
+python3 project.py brief --project .
 ```
 
 Di Windows pakai `python`, bukan `python3`.
 
-Catatan tersimpan di `~/.agent-harness/memory.db` (`%USERPROFILE%\.agent-harness\memory.db` di Windows). Ubah dengan `AGENT_HARNESS_HOME`.
+## Kenapa bukan sekadar ingatan obrolan
 
-## Sambungkan ke asisten
-
-| Asisten | Bisa baca folder lokal | Cara |
+| | Alat ingatan obrolan | Lontar |
 |---|---|---|
-| Claude Desktop | ya | `python install.py --claude`, lalu restart |
-| OpenCode | ya | tambahkan entri MCP dari dokumentasi |
-| Cursor, Zed | ya | perintah stdio yang sama |
-| Claude web, ChatGPT web, Gemini app | tidak | unggah hasil ekspor |
-| ChatGPT desktop | hanya jarak jauh | terowongan HTTPS plus rencana berbayar |
+| Yang disimpan | prompt dan ringkasan | state proyek, tugas, pemeriksa, skill |
+| Kapan ditulis | setiap giliran | saat tugas selesai, satu catatan pendek |
+| Bukti berhasil | tidak ada | kode keluar, skor, `arena.json` |
+| Cakupan | satu aplikasi | semua klien MCP |
+| Bisa salah bilang "semua tugas selesai" | ya | tidak, laporannya tetap merah |
 
-Konfigurasi Claude Desktop, ditulis otomatis oleh pemasang:
+Kalau kamu hanya butuh buku catatan percakapan, alat yang lebih kecil sudah cukup. Lontar untuk pekerjaan yang harus selesai dan bisa diperiksa.
 
-```json
-{
-  "mcpServers": {
-    "lontar": {
-      "command": "python3",
-      "args": ["/path/penuh/ke/lontar/memory.py", "serve"]
-    }
-  }
-}
-```
+<p align="center">
+  <img src="assets/architecture.svg" alt="Asisten berbicara ke Lontar lewat MCP; Lontar menyimpan ingatan, indeks proyek, tugas, dan dokumen dalam satu berkas SQLite" width="880">
+</p>
 
-Untuk klien jarak jauh, `python memory.py serve --http` mencetak URL dan token. Hanya mengikat `127.0.0.1` dan menolak permintaan tanpa `Authorization: Bearer <token>`.
+## Tugas yang tidak bisa bohong
 
-## Isinya
-
-| Perintah | Fungsinya |
-|---|---|
-| `memory.py` | Catatan dengan pencarian FTS5, MCP stdio dan HTTP |
-| `project.py` | Indeks folder: simbol, heading, ringkasan. `brief` mencetak beberapa ratus kata, bukan menyalin berkas |
-| `tasks.py` | Tugas selesai hanya kalau pemeriksanya keluar 0. `--force` dicatat terpisah |
-| `dashboard.py` | Satu halaman HTML statis berisi tugas dan catatan terbaru |
-| `blueprint.py` | 14 dokumen perancangan: BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP |
-| `coach.py` | Menulis ulang skill dari kegagalannya, dipakai hanya kalau validasi naik |
-| `arena.py` | Adu skill asli, hasil coach, dan lawan. Keluar 0 hanya kalau benar-benar menang |
-| `news.py` | Ringkasan mingguan dari RSS resmi. Tanpa scraping, tanpa API berbayar |
-| `local.py`, `setup.py` | Baca RAM dan VRAM, sarankan model Ollama yang cocok |
-| `install.py` | Menulis konfigurasi Claude Desktop, dengan cadangan, tanpa admin |
-
-### Daftar tugas yang tidak bisa bohong
+Memberi agen lima tugas dan hanya yang paling mudah selesai itu masalah harness, bukan model. Daftar ini memperbaikinya.
 
 ```bash
 python3 tasks.py add "Laporan klien siap" --check "test -f laporan.pdf"
+python3 tasks.py add "Telepon akuntan" --manual
 python3 tasks.py check
 python3 tasks.py report
 ```
 
-Model bisa mengklaim lima tugas selesai. Daftar ini tidak bisa: tugas yang belum selesai membuat laporannya tetap merah.
+- `check` menjalankan perintah di dalam proyek. Keluar 0 berarti lulus.
+- `done` menolak mengubah status kalau pemeriksa gagal.
+- `--force` mencatat `forced`, jadi jalan pintas tetap terlihat.
+- `report` keluar non-nol selama masih ada yang belum selesai.
 
-### Dokumen perancangan dengan gerbang
+## Siklus latihan untuk skill
+
+<p align="center">
+  <img src="assets/coach.svg" alt="Siklus latihan skill: jalankan tugas, kumpulkan kegagalan, tulis beberapa kandidat, gerbang validasi, terima atau tolak, hasilkan skill.card.md" width="900">
+</p>
+
+```bash
+python3 coach.py --skill skill.md --tasks tasks.json --out runs/hari-ini --candidates 2
+```
+
+1. Jalankan tugas latih dengan skill sekarang.
+2. Minta model menulis beberapa versi baru berdasarkan kegagalannya.
+3. Nilai setiap kandidat di tugas latih dan tugas validasi terpisah.
+4. Simpan hanya kalau validasi naik, atau seri dengan token lebih sedikit.
+5. Hasilkan `skill.best.md` dan `skill.card.md`.
+
+Kartunya jadi bukti:
+
+```
+| Tugas latih            | 8 |
+| Tugas validasi         | 3 |
+| Kandidat diterima      | 2 |
+| Skor latih akhir       | 0.88 |
+| Skor validasi akhir    | 0.67 |
+```
+
+Lalu adu dengan skill asli dan, kalau ada, alat lain:
+
+```bash
+python3 arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "alat-lawan"
+```
+
+`arena.py` keluar 0 hanya kalau skill hasil latihan menang minimal `--min-gain` dan tidak kalah dari lawan. Tanpa angka, tanpa klaim.
+
+## Dokumen yang wajib lengkap
 
 ```bash
 python3 blueprint.py new --out docs/blueprint --name "Aplikasi Saya"
 python3 blueprint.py check --dir docs/blueprint
 ```
 
-`check` gagal selama bagian wajib masih hilang atau kosong, jadi "dokumen sudah selesai" jadi jawaban mesin.
+BRD, PRD, SRS, SAD, HLD, LLD, DDD, API, UIUX, TDD, TESTPLAN, DEVPLAN, RUNBOOK, DRP. Setiap bagian wajib diperiksa; bagian kosong membuat pemeriksaan gagal.
+
+## Parameter, dengan bahasa sederhana
+
+<p align="center">
+  <img src="assets/brain.svg" alt="Model dense menyalakan semua bobot; MoE memuat semua bobot tetapi hanya mengaktifkan sebagian per token" width="900">
+</p>
+
+Parameter adalah bobot: satu angka hasil belajar. Gambar di atas menggambarkan kelompok bobot sebagai titik dan koneksi sebagai garis.
+
+- **Dense** memakai semua bobot untuk setiap token.
+- **Mixture of experts** memuat semua bobot, tetapi tiap token hanya lewat beberapa ahli. Hemat komputasi, bukan memori.
+- Lebih banyak parameter tidak otomatis lebih pintar. Data latih dan arsitektur lebih menentukan.
+
+Jalankan `python3 local.py` untuk melihat kemampuan mesin ini. Dia membaca RAM dan VRAM, lalu mencetak kelas ukuran dan perintah Ollama. Di laptop 16 GB tanpa GPU khusus hasilnya kelas 4B sampai 8B pada Q4, bukan model satu triliun parameter.
+
+## Sisanya
+
+| Perintah | Fungsinya |
+|---|---|
+| `memory.py` | Catatan, pencarian FTS5, MCP stdio dan HTTP dengan token |
+| `project.py` | Indeks folder: simbol, heading, ringkasan. `allow` mengatur akses MCP |
+| `dashboard.py` | Satu halaman HTML statis: tabel tugas dan catatan terbaru |
+| `news.py` | Ringkasan RSS mingguan, tanpa duplikat, enam berita per sumber |
+| `local.py`, `setup.py` | Baca RAM dan VRAM, sarankan model Ollama yang cocok |
+| `install.py` | Menulis konfigurasi Claude Desktop, dengan cadangan, tanpa admin |
+
+## Asisten mana yang bisa membaca folder lokal
+
+| Asisten | Folder lokal | Cara |
+|---|---|---|
+| Claude Desktop | ya | `python install.py --claude`, lalu restart |
+| OpenCode | ya | tambahkan entri MCP |
+| Cursor, Zed | ya | perintah stdio yang sama |
+| Claude web, ChatGPT web, Gemini app | tidak | unggah hasil ekspor |
+| ChatGPT desktop | hanya jarak jauh | terowongan HTTPS plus rencana berbayar |
+
+`python memory.py serve --http` mencetak URL dan token; hanya mengikat `127.0.0.1` dan menolak permintaan tanpa `Authorization: Bearer`.
 
 ## Privasi
 
-- Semua tersimpan di mesinmu. Tanpa telemetri.
+- SQLite dan berkas lokal. Tanpa telemetri.
 - Catatan privat kecuali ditandai `public`.
 - Hanya folder yang didaftarkan lewat `project.py allow` bisa dibaca lewat MCP.
-- `.env`, kunci privat, `node_modules`, dan hasil build dilewati pengindeks.
-- Jangan commit `memory.db`. Ekspor ke Markdown dan JSONL.
+- Pengindeks melewati `.env`, kunci privat, `node_modules`, dan hasil build.
+- Jangan commit `memory.db`.
 
-## Platform
-
-| | Linux | macOS | Windows |
-|---|---|---|---|
-| Tes di CI | ya | ya | ya |
-| Python 3.10+ | ya | ya | ya |
-| Biner satu berkas | ya | ya | ya |
-
-## Pertanyaan yang sering muncul
-
-**Ini model?** Bukan. Ini menyimpan dan menyajikan konteks. Modelnya tetap yang sudah kamu pakai.
-
-**Membuat asisten saya lebih pintar?** Menghilangkan kebutuhan menjelaskan ulang. Tidak menaikkan batas penalaran model.
-
-**ChatGPT web bisa baca folder saya?** Tidak. Itu batas produknya, bukan Lontar. Ekspor catatan lalu unggah.
-
-**Kenapa tidak pakai berkas Markdown saja?** Boleh. Lontar menambah pencarian, indeks proyek, pemeriksa tugas, dan satu tempat untuk beberapa aplikasi.
-
-**Soal belajar sendiri?** Dua bentuk nyata: catatan yang menetap, dan `coach.py` yang menulis ulang skill dari kegagalan terukur. Bobot model tidak berubah.
-
-## Berkontribusi
-
-Issues dan pull request terbuka. Jalankan tes sebelum mengirim perubahan:
+## Uji
 
 ```bash
 for t in test_*.py; do python3 "$t" || break; done
 ```
 
+Tes yang sama berjalan di Linux, macOS, dan Windows lewat CI.
+
+## Status
+
+Tahap awal. Ingatan, indeks proyek, tugas, dashboard, coach, arena, blueprint, dan berita sudah jalan dan diuji. Arena belum pernah dijalankan melawan alat optimasi skill lain, jadi tidak ada klaim perbandingan di repo ini.
+
 ## Lisensi
 
-MIT. Lihat [LICENSE](LICENSE).
+MIT.
