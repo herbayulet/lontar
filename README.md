@@ -6,6 +6,11 @@ Most tools of this kind record what you said. Lontar tracks what your project *i
 
 Memory is one module here, not the whole product. Because everything is served over MCP, Claude Desktop, OpenCode, Cursor, and Zed read the same state.
 
+
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Demo: a task fails, the check runs, the task turns green, one note is saved and found" width="900">
+</p>
 Python standard library only. Windows, macOS, Linux. No cloud, no account, no API key.
 
 [![test](https://github.com/herbayulet/lontar/actions/workflows/test.yml/badge.svg)](https://github.com/herbayulet/lontar/actions/workflows/test.yml)

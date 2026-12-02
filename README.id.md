@@ -1,5 +1,10 @@
 # Lontar
 
+<p align="center">
+  <img src="assets/demo.gif" alt="Demo: tugas gagal, pemeriksa jalan, tugas jadi hijau, satu catatan disimpan dan ditemukan" width="900">
+</p>
+
+
 **Project control plane untuk asisten AI.** Bukan plugin ingatan obrolan.
 
 Kebanyakan alat sejenis merekam apa yang kamu ucapkan. Lontar melacak apa proyekmu *sebenarnya*: indeks berkas, daftar tugas yang baru hijau kalau pemeriksa mesin lulus, dokumen perancangan yang wajib lengkap, dan siklus latihan yang memperbaiki skill lalu membuktikannya dengan angka.
