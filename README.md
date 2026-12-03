@@ -283,15 +283,31 @@ tools.
 - Windows and macOS installers have CI coverage but no physical test yet.
 - The coach and arena have no independent benchmark.
 
+## Token cost
+
+Lontar is built to spend less context than it saves. Measured in this repository:
+
+| Item | Size |
+|---|---|
+| Session block, hard ceiling | 2,600 characters, about 650 tokens |
+| Project brief here | 623 characters, about 156 tokens |
+| Text it summarizes | 21,479 characters of index over 83 files |
+| `project_search` result | 160 characters per file |
+| Model calls to store or find a note | 0 |
+
+The brief lists structure, not file contents, so it is a map and not a
+replacement for reading the one file you need. Both numbers are checked:
+`python3 src/claims.py --check-budget` and `--check-brief`.
+
 ## Claims
 
-Six claims in this file are checked by a command, not by a promise:
+Nine claims in this file are checked by a command, not by a promise:
 
 ```bash
 python3 src/claims.py
 ```
 
-It exits 0 only while all six hold. Each claim with its command is listed in
+It exits 0 only while all nine hold. Each claim with its command is listed in
 [docs/CLAIMS.md](docs/CLAIMS.md).
 
 ## Tests

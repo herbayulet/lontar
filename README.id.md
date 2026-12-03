@@ -281,15 +281,32 @@ menyebut nama tool.
 - Installer Windows dan macOS diuji di CI, belum di mesin fisik.
 - Coach dan arena belum punya benchmark independen.
 
+## Biaya token
+
+Lontar dibuat supaya konteks yang dipakai lebih kecil dari yang dihemat. Diukur
+di repo ini:
+
+| Bagian | Ukuran |
+|---|---|
+| Blok sesi, batas keras | 2.600 karakter, sekitar 650 token |
+| Brief proyek di sini | 623 karakter, sekitar 156 token |
+| Teks yang diringkasnya | 21.479 karakter indeks dari 83 berkas |
+| Hasil `project_search` | 160 karakter per berkas |
+| Panggilan model untuk menyimpan atau mencari catatan | 0 |
+
+Brief berisi struktur, bukan isi berkas. Ia peta, bukan pengganti membaca satu
+berkas yang memang kamu butuhkan. Kedua angka diperiksa:
+`python3 src/claims.py --check-budget` dan `--check-brief`.
+
 ## Klaim
 
-Enam klaim di berkas ini diperiksa oleh perintah, bukan oleh janji:
+Sembilan klaim di berkas ini diperiksa oleh perintah, bukan oleh janji:
 
 ```bash
 python3 src/claims.py
 ```
 
-Perintah itu keluar 0 hanya selama keenamnya masih benar. Daftar klaim beserta
+Perintah itu keluar 0 hanya selama kesembilannya masih benar. Daftar klaim beserta
 perintahnya ada di [docs/CLAIMS.md](docs/CLAIMS.md).
 
 ## Tes

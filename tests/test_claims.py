@@ -10,11 +10,12 @@ CLAIMS = ROOT / "src" / "claims.py"
 def main():
     r = subprocess.run([sys.executable, str(CLAIMS)], cwd=ROOT, text=True, capture_output=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "6/6 klaim terbukti" in r.stdout, r.stdout
-
-    # Jalur gagal harus benar-benar gagal, bukan selalu hijau.
     sys.path.insert(0, str(ROOT / "src"))
     import claims
+    n = len(claims.CLAIMS)
+    assert f"{n}/{n} klaim terbukti" in r.stdout, r.stdout
+
+    # Jalur gagal harus benar-benar gagal, bukan selalu hijau.
     ok, detail = claims.run_one("tests/tidak_ada.py")
     assert ok is False and detail, (ok, detail)
     ids = [c[0] for c in claims.CLAIMS]
