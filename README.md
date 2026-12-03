@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/wordmark.svg" alt="Lontar: work that proves itself" width="560">
+  <img src="assets/hero.svg" alt="Lontar: work that proves itself. Remember, check, prove." width="1100">
 </p>
 
 <p align="center">
@@ -20,6 +20,66 @@ your disk, in one SQLite file. No account, no daemon, no model, no GPU. One MCP
 process uses about 23 MB when idle.
 
 It does not make the model smarter. It makes the work checkable.
+
+## Install
+
+macOS or Linux, Python 3.10+:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
+```
+
+Windows, PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
+```
+
+No Python? Download `lontar-windows.exe`, `lontar-macos`, or `lontar-linux`
+from [Releases](https://github.com/herbayulet/lontar/releases).
+
+Then connect a client:
+
+```bash
+lontar install --opencode      # OpenCode, with the prompt hook
+lontar install --claude        # Claude Desktop
+lontar install --claude-code   # Claude Code, with the prompt hook
+lontar install --cursor
+lontar install --gemini
+```
+
+Each command backs up the client config first. Restart the client afterwards.
+Details and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+
+From source:
+
+```bash
+git clone https://github.com/herbayulet/lontar
+cd lontar
+python3 src/memory.py init
+python3 src/project.py index --project .
+python3 src/project.py brief --project .
+python3 src/demo.py --fast
+```
+
+On Windows, use `python` instead of `python3`. The npm package is prepared but
+not published yet.
+
+## See it
+
+```bash
+python3 src/dashboard.py --serve
+```
+
+It prints `http://127.0.0.1:8766/`, opens the browser, and rebuilds the page on
+every load. Every note is shown in full, with a search box. For a static file,
+use `--out dashboard.html`.
+
+<p align="center">
+  <img src="assets/dashboard.png" alt="Lontar dashboard: one passed task, two open, three notes with search" width="1000">
+</p>
+
+The demo runs the whole loop in a temporary folder.
 
 <p align="center">
   <img src="assets/demo.gif" alt="A task fails, the check runs, the task turns green, one note is saved and found" width="900">
@@ -80,60 +140,6 @@ agent or prove to yourself that it is finished.
 
 If all you want is a conversation log, a smaller tool is enough. Lontar is for
 work that has to finish.
-
-## Install
-
-macOS or Linux, Python 3.10+:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
-```
-
-Windows, PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
-```
-
-No Python? Download `lontar-windows.exe`, `lontar-macos`, or `lontar-linux`
-from [Releases](https://github.com/herbayulet/lontar/releases).
-
-Then connect a client:
-
-```bash
-lontar install --opencode      # OpenCode, with the prompt hook
-lontar install --claude        # Claude Desktop
-lontar install --claude-code   # Claude Code, with the prompt hook
-lontar install --cursor
-lontar install --gemini
-```
-
-Each command backs up the client config first. Restart the client afterwards.
-Details and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
-
-From source:
-
-```bash
-git clone https://github.com/herbayulet/lontar
-cd lontar
-python3 src/memory.py init
-python3 src/project.py index --project .
-python3 src/project.py brief --project .
-python3 src/demo.py --fast
-```
-
-On Windows, use `python` instead of `python3`. The npm package is prepared but
-not published yet.
-
-## See it
-
-```bash
-python3 src/dashboard.py --serve
-```
-
-It prints `http://127.0.0.1:8766/`, opens the browser, and rebuilds the page on
-every load. Every note is shown in full, with a search box. For a static file,
-use `--out dashboard.html`.
 
 ## Task ledger
 

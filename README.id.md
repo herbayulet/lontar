@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/wordmark.svg" alt="Lontar: kerja yang membuktikan dirinya" width="560">
+  <img src="assets/hero.svg" alt="Lontar: kerja yang membuktikan dirinya. Ingat, periksa, buktikan." width="1100">
 </p>
 
 <p align="center">
@@ -20,6 +20,66 @@ Semuanya di disk kamu, dalam satu berkas SQLite. Tanpa akun, tanpa daemon, tanpa
 model, tanpa GPU. Satu proses MCP memakai sekitar 23 MB saat diam.
 
 Lontar tidak membuat model lebih pintar. Lontar membuat pekerjaan bisa diperiksa.
+
+## Pemasangan
+
+macOS atau Linux, Python 3.10+:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
+```
+
+Windows, PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
+```
+
+Tanpa Python? Unduh `lontar-windows.exe`, `lontar-macos`, atau `lontar-linux`
+dari [Releases](https://github.com/herbayulet/lontar/releases).
+
+Lalu sambungkan klien:
+
+```bash
+lontar install --opencode      # OpenCode, dengan hook prompt
+lontar install --claude        # Claude Desktop
+lontar install --claude-code   # Claude Code, dengan hook prompt
+lontar install --cursor
+lontar install --gemini
+```
+
+Tiap perintah mencadangkan konfigurasi klien lebih dulu. Mulai ulang klien
+setelahnya. Rincian dan masalah umum ada di [docs/INSTALL.md](docs/INSTALL.md).
+
+Dari source:
+
+```bash
+git clone https://github.com/herbayulet/lontar
+cd lontar
+python3 src/memory.py init
+python3 src/project.py index --project .
+python3 src/project.py brief --project .
+python3 src/demo.py --fast
+```
+
+Di Windows pakai `python`, bukan `python3`. Paket npm sudah disiapkan tetapi
+belum terbit.
+
+## Melihat isinya
+
+```bash
+python3 src/dashboard.py --serve
+```
+
+Perintah ini mencetak `http://127.0.0.1:8766/`, membuka browser, dan membuat
+ulang halaman setiap kali dibuka. Semua catatan tampil penuh, dengan kotak
+pencarian. Untuk berkas statis, pakai `--out dashboard.html`.
+
+<p align="center">
+  <img src="assets/dashboard.png" alt="Dasbor Lontar: satu tugas lulus, dua terbuka, tiga catatan dengan pencarian" width="1000">
+</p>
+
+Demo menjalankan seluruh alur di folder sementara.
 
 <p align="center">
   <img src="assets/demo.gif" alt="Tugas gagal, pemeriksa jalan, tugas jadi hijau, satu catatan disimpan dan ditemukan" width="900">
@@ -81,60 +141,6 @@ ke agent lain, atau saat kamu perlu bukti bahwa pekerjaan sudah selesai.
 
 Kalau kamu hanya butuh catatan percakapan, alat yang lebih kecil cukup. Lontar
 untuk pekerjaan yang harus selesai.
-
-## Pemasangan
-
-macOS atau Linux, Python 3.10+:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
-```
-
-Windows, PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
-```
-
-Tanpa Python? Unduh `lontar-windows.exe`, `lontar-macos`, atau `lontar-linux`
-dari [Releases](https://github.com/herbayulet/lontar/releases).
-
-Lalu sambungkan klien:
-
-```bash
-lontar install --opencode      # OpenCode, dengan hook prompt
-lontar install --claude        # Claude Desktop
-lontar install --claude-code   # Claude Code, dengan hook prompt
-lontar install --cursor
-lontar install --gemini
-```
-
-Tiap perintah mencadangkan konfigurasi klien lebih dulu. Mulai ulang klien
-setelahnya. Rincian dan masalah umum ada di [docs/INSTALL.md](docs/INSTALL.md).
-
-Dari source:
-
-```bash
-git clone https://github.com/herbayulet/lontar
-cd lontar
-python3 src/memory.py init
-python3 src/project.py index --project .
-python3 src/project.py brief --project .
-python3 src/demo.py --fast
-```
-
-Di Windows pakai `python`, bukan `python3`. Paket npm sudah disiapkan tetapi
-belum terbit.
-
-## Melihat isinya
-
-```bash
-python3 src/dashboard.py --serve
-```
-
-Perintah ini mencetak `http://127.0.0.1:8766/`, membuka browser, dan membuat
-ulang halaman setiap kali dibuka. Semua catatan tampil penuh, dengan kotak
-pencarian. Untuk berkas statis, pakai `--out dashboard.html`.
 
 ## Daftar tugas
 
