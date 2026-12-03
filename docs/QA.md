@@ -10,7 +10,8 @@ for t in tests/test_*.py; do python3 "$t" || break; done
 node integrations/opencode/plugin.test.mjs
 ```
 
-CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
+CI runs the same on Ubuntu and Windows with Python 3.10 and 3.12, and on
+macOS with Python 3.12. macOS runners are scarce; one version keeps the signal.
 
 ## Covered by tests
 

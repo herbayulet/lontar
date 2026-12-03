@@ -46,16 +46,12 @@ jobs:
   # Windows for a fast signal; every push to main also runs macOS.
   macos:
     if: github.event_name == 'push'
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.10", "3.12"]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.12"
       - name: Test OpenCode plugin
         run: node integrations/opencode/plugin.test.mjs
       - name: CLI and package smoke test
