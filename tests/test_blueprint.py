@@ -36,6 +36,17 @@ def main():
         (Path(d) / "DRP.md").unlink()
         missing, _ = bp.check(d)
         assert "DRP" in missing, missing
+
+    with tempfile.TemporaryDirectory() as d:
+        written = bp.new(d, "Kecil", "light")
+        assert len(written) == 5 and "BRD" in written and "DRP" not in written, written
+        missing, empty = bp.check(d)
+        assert not missing and empty, (missing, empty)
+        fill(d)
+        missing, empty = bp.check(d)
+        assert not missing and not empty, (missing, empty)
+        missing, _ = bp.check(d, "full")
+        assert "SAD" in missing, missing
     print("selftest blueprint lulus")
 
 

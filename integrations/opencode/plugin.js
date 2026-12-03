@@ -59,8 +59,9 @@ export default {
         await ctx.session.hook("prompt", async (event) => {
           const text = typeof event?.prompt?.text === "string" ? event.prompt.text : "";
           const session = String(event?.sessionID ?? "");
-          if (!text) return;
-          await run(["prompt", "--project", directory, "--client", "opencode", "--session", session], text);
+          if (text.trim().length < 2) return;
+          // Tidak di-await: giliran user tidak menunggu proses Python selesai.
+          run(["prompt", "--project", directory, "--client", "opencode", "--session", session], text);
         });
       } catch (error) {
         console.error("[lontar] prompt hook:", error);

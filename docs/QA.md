@@ -42,8 +42,9 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
 - No physical Windows test of the npm installer or the desktop launcher.
 - Hook API is undocumented; a client update can stop injection and capture.
   MCP tools keep working.
-- Prompt capture has no secret redaction. It is local, capped, and can be turned
-  off with `LONTAR_CAPTURE=0`.
+- Prompt capture redacts common secrets (keys, tokens, passwords, bearer tokens,
+  private-key blocks, URL credentials) on a best-effort basis. It is not
+  exhaustive; turn it off with `LONTAR_CAPTURE=0` if that is not enough.
 - The HTTP MCP server has no rate limit or TLS. It binds to 127.0.0.1 and needs
   the bearer token from `~/.agent-harness/http_token`.
 - No schema migration test beyond additive tables. Back up `memory.db` before

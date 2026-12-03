@@ -20,6 +20,11 @@ MCP and read the same state. Lontar uses only the Python standard library. It
 needs no account, no API key, no daemon, no embedding model, and no GPU. One MCP
 process uses about 23 MB when idle. It runs on Windows, macOS, and Linux.
 
+**Scope.** The core is one job: resume work with evidence. Memory, project
+index, design documents, coach, and arena are separate modules; you can use the
+ledger without the documents, or memory without either. It is not an all-in-one
+agent platform, and it does not run a model.
+
 <p align="center">
   <img src="assets/demo.gif" alt="Demo: a task fails, the check runs, the task turns green, one note is saved and found" width="900">
 </p>
@@ -35,7 +40,7 @@ sections, and whether a rewritten skill scored better than the old one.
 | Shared memory | Notes in one SQLite file, searched with FTS5, served to every MCP client |
 | Project index | A brief of a few hundred words about the repo, so the assistant does not read 50 files |
 | Task ledger | A task becomes `done` when its check exits 0. `--force` works and is recorded |
-| Design documents | Fourteen documents. `check` fails while a required section is empty |
+| Design documents | Profiles of 5, 10, or 14 documents. `check` fails while a required section is empty |
 | Skill training | Rewrites a skill from measured failures and keeps the rewrite only if the validation score improves |
 | Arena | Compares a skill with the original, or with another tool, by score. Exits 0 only on a win |
 | Dashboard | One page with tasks and recent notes |
@@ -90,7 +95,7 @@ Every install path, uninstall steps, and fixes for common errors are in
 | | Chat-memory tools | Lontar |
 |---|---|---|
 | Stores | prompts and summaries | project state, tasks, checks, skills |
-| Written | every turn, summarized | prompts as they are, plus one short note when a task ends |
+| Written | every turn, summarized | prompts with common secrets redacted, plus one short note when a task ends |
 | Evidence | none | exit codes, scores, `arena.json` |
 | Works with | one app | every MCP client |
 | Unfinished tasks | no check | `report` exits non-zero until every task passes |
@@ -122,7 +127,8 @@ python3 src/tasks.py report
 - A `--manual` task cannot be machine-checked. You close it yourself.
 
 A passing check proves that a command exited 0 for the current files. It does
-not prove the work is correct.
+not prove the work is correct, and the result is not yet invalidated
+automatically when the files change. Re-run `check` before trusting an old pass.
 
 ## Skill training
 
@@ -162,9 +168,13 @@ python3 src/arena.py --skill skill.md --tasks tasks.json --out runs/arena --oppo
 ## Design documents
 
 ```bash
-python3 src/blueprint.py new --out docs/blueprint --name "My App"
+python3 src/blueprint.py new --out docs/blueprint --name "My App" --profile light
 python3 src/blueprint.py check --dir docs/blueprint
 ```
+
+Profiles: `light` (5 docs), `standard` (10), `full` (14, default). `new` records
+the profile, so `check` only validates the documents you chose. A small project
+does not need all fourteen.
 
 | File | Stands for | What it answers |
 |---|---|---|

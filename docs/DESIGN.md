@@ -13,9 +13,9 @@ Lontar is a local control plane, not a model and not a chat client.
 
 - No network calls except the RSS feeds you list and the Ollama status check.
 - No background daemon. The index refreshes when a tool asks for it and files changed.
-- Prompt capture is one append per turn: truncated to 2000 characters, no model
-  call, no embedding, capped at 5000 rows. Notes are still written on demand, by
-  the agent, in one line each.
+- Prompt capture is one append per turn: truncated to 2000 characters, common
+  secrets redacted, no model call, no embedding, capped at 5000 rows. Notes are
+  still written on demand, by the agent, in one line each.
 - No hidden state: everything lives under `~/.agent-harness` or the folder you point at.
 
 ## Why checks and scores

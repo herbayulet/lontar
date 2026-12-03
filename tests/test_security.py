@@ -37,6 +37,14 @@ def main():
         longest = con.execute("select max(length(body)) from prompts").fetchone()[0]
         assert longest <= 2000, longest
 
+        # Rahasia umum disensor sebelum disimpan
+        mem.capture_prompt(con, "api_key=supersecret123 token: abcdef123456 "
+                               "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig "
+                               "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ012345")
+        stored = con.execute("select body from prompts order by id desc limit 1").fetchone()[0]
+        assert "supersecret123" not in stored and "abcdef123456" not in stored, stored
+        assert "ghp_ABCDEF" not in stored and "[REDACTED]" in stored, stored
+
         # --- privasi ekspor
         mem.put(con, "publik", visibility="public")
         mem.put(con, "privat", visibility="private")

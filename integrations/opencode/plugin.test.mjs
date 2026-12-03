@@ -38,15 +38,23 @@ try {
   assert.equal(event.system.length, 1, "konteks dobel");
 
   await hooks.prompt({ sessionID: "s1", prompt: { text: "ingat percobaan plugin" } });
-  const stats = execFileSync(process.env.LONTAR_PYTHON,
-    [join(ROOT, "src", "memory.py"), "stats"], { env: process.env, encoding: "utf-8" });
-  assert.match(stats, /1 prompts/, stats);
+  async function stats() {
+    return execFileSync(process.env.LONTAR_PYTHON,
+      [join(ROOT, "src", "memory.py"), "stats"], { env: process.env, encoding: "utf-8" });
+  }
+  let out = "";
+  for (let i = 0; i < 40; i++) {
+    out = await stats();
+    if (/1 prompts/.test(out)) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.match(out, /1 prompts/, out);
 
   // Prompt kosong diabaikan.
   await hooks.prompt({ sessionID: "s1", prompt: { text: "" } });
-  const stats2 = execFileSync(process.env.LONTAR_PYTHON,
-    [join(ROOT, "src", "memory.py"), "stats"], { env: process.env, encoding: "utf-8" });
-  assert.match(stats2, /1 prompts/, stats2);
+  await new Promise((r) => setTimeout(r, 300));
+  const out2 = await stats();
+  assert.match(out2, /1 prompts/, out2);
   console.log("selftest plugin lulus");
 } finally {
   rmSync(home, { recursive: true, force: true });

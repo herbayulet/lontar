@@ -164,9 +164,13 @@ minimal sebesar `--min-gain` dan tidak kalah dari lawan.
 ## Dokumen perancangan
 
 ```bash
-python3 src/blueprint.py new --out docs/blueprint --name "Aplikasi Saya"
+python3 src/blueprint.py new --out docs/blueprint --name "Aplikasi Saya" --profile light
 python3 src/blueprint.py check --dir docs/blueprint
 ```
+
+Profil: `light` (5 dokumen), `standard` (10), `full` (14, bawaan). `new` mencatat
+profil yang dipilih, jadi `check` hanya memeriksa dokumen yang kamu pilih. Proyek
+kecil tidak perlu memaksakan empat belas dokumen.
 
 | Berkas | Kepanjangan | Menjawab apa |
 |---|---|---|

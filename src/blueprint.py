@@ -9,7 +9,7 @@ Empat belas dokumen, dari BRD sampai DRP. Yang dihasilkan hanya kerangka berisi
 judul dan bagian wajib. Isinya tetap pekerjaan manusia atau agen, bukan tebakan.
 Pemeriksa memastikan tidak ada dokumen yang bolong bagiannya.
 """
-import argparse, sys
+import argparse, json, sys
 from datetime import date
 from pathlib import Path
 
@@ -59,6 +59,14 @@ DOCS = {
         "Backup", "Uji pemulihan", "Komunikasi", "Pasca insiden"]),
 }
 
+PROFILES = {
+    "light": ["BRD", "PRD", "SRS", "TDD", "RUNBOOK"],
+    "standard": ["BRD", "PRD", "SRS", "SAD", "HLD", "API", "UIUX",
+                 "TDD", "TESTPLAN", "RUNBOOK"],
+    "full": list(DOCS),
+}
+MANIFEST = ".blueprint.json"
+
 
 def render(code, name):
     title, sections = DOCS[code]
@@ -67,23 +75,44 @@ def render(code, name):
     return head + body
 
 
-def new(out, name):
+def active_docs(d, profile=None):
+    d = Path(d)
+    if profile:
+        return PROFILES.get(profile, list(DOCS))
+    m = d / MANIFEST
+    if m.exists():
+        try:
+            data = json.loads(m.read_text(encoding="utf-8"))
+            codes = [c for c in data.get("documents", []) if c in DOCS]
+            if codes:
+                return codes
+        except (json.JSONDecodeError, OSError):
+            pass
+    return list(DOCS)
+
+
+def new(out, name, profile="full"):
     d = Path(out)
     d.mkdir(parents=True, exist_ok=True)
+    codes = PROFILES.get(profile, list(DOCS))
     written = []
-    for code in DOCS:
+    for code in codes:
         p = d / f"{code}.md"
         if p.exists():
             continue
         p.write_text(render(code, name), encoding="utf-8")
         written.append(code)
+    (d / MANIFEST).write_text(
+        json.dumps({"profile": profile if profile in PROFILES else "full", "documents": codes},
+                   indent=2), encoding="utf-8")
     return written
 
 
-def check(d):
+def check(d, profile=None):
     d = Path(d)
     missing, empty = [], []
-    for code, (_title, sections) in DOCS.items():
+    for code in active_docs(d, profile):
+        _title, sections = DOCS[code]
         p = d / f"{code}.md"
         if not p.exists():
             missing.append(code)
@@ -107,12 +136,15 @@ def main():
     ap.add_argument("--out", default="docs/blueprint")
     ap.add_argument("--dir", default="docs/blueprint")
     ap.add_argument("--name", default="Aplikasi")
+    ap.add_argument("--profile", default="", choices=["", *PROFILES.keys()])
     a = ap.parse_args()
     if a.cmd == "new":
-        w = new(a.out, a.name)
-        print(f"{len(w)} dokumen dibuat di {a.out}: {', '.join(w) if w else 'semua sudah ada'}")
+        profile = a.profile or "full"
+        w = new(a.out, a.name, profile)
+        print(f"{len(w)} dokumen dibuat di {a.out} (profil {profile}): "
+              f"{', '.join(w) if w else 'semua sudah ada'}")
     elif a.cmd == "check":
-        missing, empty = check(a.dir)
+        missing, empty = check(a.dir, a.profile or None)
         for m in missing:
             print(f"tidak ada: {m}")
         for e in empty:
@@ -124,6 +156,9 @@ def main():
     elif a.cmd == "list":
         for code, (title, sections) in DOCS.items():
             print(f"{code:9} {title:38} {len(sections)} bagian")
+        print()
+        for name, codes in PROFILES.items():
+            print(f"profil {name}: {len(codes)} dokumen ({', '.join(codes)})")
     else:
         sys.exit(__doc__)
 

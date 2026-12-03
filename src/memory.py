@@ -17,7 +17,7 @@ usage:
 
 Lokasi basis data: $AGENT_HARNESS_HOME/memory.db, bawaan ~/.agent-harness/memory.db
 """
-import argparse, hashlib, json, os, secrets, socketserver, sqlite3, sys, threading, time
+import argparse, hashlib, json, os, re, secrets, socketserver, sqlite3, sys, threading, time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -101,6 +101,20 @@ def connect(path=DB):
     return con
 
 
+def redact(text):
+    """Buang rahasia yang paling umum sebelum prompt disimpan. Bukan jaminan sempurna."""
+    text = re.sub(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
+                  "[REDACTED PRIVATE KEY]", text, flags=re.S)
+    text = re.sub(r"(?i)\b(bearer\s+)[A-Za-z0-9._\-]{12,}", r"\1[REDACTED]", text)
+    text = re.sub(r"(?i)\b(api[_-]?key|access[_-]?key|token|secret|password|passwd)\b(\s*[:=]\s*)\S+",
+                  r"\1\2[REDACTED]", text)
+    text = re.sub(r"\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+                  r"sk-[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b",
+                  "[REDACTED]", text)
+    text = re.sub(r"(\w+://)[^/\s:@]+:[^/\s@]+@", r"\1[REDACTED]@", text)
+    return text
+
+
 def capture_prompt(con, body, project="", client="", session="", keep=5000):
     """Simpan satu prompt user. Satu insert, tanpa model, tanpa embedding.
 
@@ -110,7 +124,7 @@ def capture_prompt(con, body, project="", client="", session="", keep=5000):
     body = (body or "").strip()
     if not body or os.environ.get("LONTAR_CAPTURE") == "0":
         return None
-    body = body[:2000]
+    body = redact(body)[:2000]
     h = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
     last = con.execute("select content_hash from prompts order by id desc limit 1").fetchone()
     if last and last["content_hash"] == h:
