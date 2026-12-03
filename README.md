@@ -236,6 +236,8 @@ tools.
   agent config folders.
 - Prompt and trace text is redacted for common secrets before storage. Redaction
   is best effort; turn capture off with `LONTAR_CAPTURE=0`.
+- A schema upgrade copies `memory.db` to a timestamped `.bak-` file before it
+  changes anything.
 - Do not commit `memory.db`.
 
 ## Limits
