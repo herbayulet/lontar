@@ -2,11 +2,12 @@
 //
 // Two jobs, both fail-open:
 //  1. Inject a short project context once per session (no daemon, one process).
-//  2. Record the user prompt in one insert (no model call, no embedding).
+//  2. Record user prompts through one worker process per session (no model
+//     call, no embedding, no process per prompt).
 //
 // If anything breaks, OpenCode keeps working without memory.
 
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -34,6 +35,38 @@ function run(args, input = "") {
       ok("");
     }
   });
+}
+
+// Satu proses Python per sesi untuk menyimpan prompt. Spawn per prompt berarti
+// ~110 ms CPU setiap giliran; proses ini menerima baris JSON dan berhenti saat
+// menganggur atau saat sesi ditutup.
+let worker = null;
+let idle = null;
+
+function stopWorker() {
+  if (idle) clearTimeout(idle);
+  idle = null;
+  const w = worker;
+  worker = null;
+  if (!w) return;
+  try { w.stdin.end(); } catch {}
+  setTimeout(() => { try { w.kill(); } catch {} }, 200);
+}
+
+function sendPrompt(payload) {
+  try {
+    if (!worker) {
+      worker = spawn(PYTHON, [ENTRY, "prompt-serve"],
+        { stdio: ["pipe", "ignore", "ignore"], windowsHide: true });
+      worker.on("error", () => { worker = null; });
+      worker.on("exit", () => { worker = null; });
+    }
+    worker.stdin.write(JSON.stringify(payload) + "\n");
+    if (idle) clearTimeout(idle);
+    idle = setTimeout(stopWorker, 120000);
+  } catch {
+    stopWorker();
+  }
 }
 
 async function runWithRetry(args, input = "", tries = 2) {
@@ -69,13 +102,13 @@ export default {
           const session = String(event?.sessionID ?? "");
           if (text.trim().length < 2) return;
           // Tidak di-await: giliran user tidak menunggu proses Python selesai.
-          run(["prompt", "--project", directory, "--client", "opencode", "--session", session], text);
+          sendPrompt({ body: text, project: directory, client: "opencode", session });
         });
       } catch (error) {
         console.error("[lontar] prompt hook:", error);
       }
     }
 
-    return () => {};
+    return () => { stopWorker(); };
   },
 };
