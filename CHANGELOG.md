@@ -1,5 +1,7 @@
 # Changelog
 
+How versions and tags are handled: [docs/VERSIONING.md](docs/VERSIONING.md).
+
 ## 0.4.0 (unreleased)
 
 - Stale evidence: a pass records a project fingerprint and `report` fails once
