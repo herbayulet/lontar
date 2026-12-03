@@ -49,11 +49,14 @@ def main():
         oc = Path(d) / "opencode"
         oc.mkdir()
         cfg = oc / "opencode.jsonc"
-        cfg.write_text('{\n  // komentar harus bertahan\n  "mcp": {}\n}\n', encoding="utf-8")
+        cfg.write_text('{\n  // catatan: lontar jangan dobel\n  "mcp": {}\n}\n', encoding="utf-8")
+        r = run(["--opencode", "--dir", str(oc)])
+        assert r.returncode == 0, r.stderr
         r = run(["--opencode", "--dir", str(oc)])
         assert r.returncode == 0, r.stderr
         text = cfg.read_text(encoding="utf-8")
-        assert "komentar harus bertahan" in text, "komentar JSONC hilang"
+        assert "lontar jangan dobel" in text, "komentar JSONC hilang"
+        assert text.count('"lontar": {') == 1, text
         data = json.loads("\n".join(l for l in text.splitlines() if not l.strip().startswith("//")))
         assert "lontar" in data["mcp"], data
         assert (oc / "plugins" / "lontar" / "index.js").exists(), "plugin tidak dipasang"

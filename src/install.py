@@ -10,7 +10,7 @@ usage:
 Tidak butuh admin, tidak menyentuh registry Windows. Konfigurasi lama dicadangkan
 sebelum diubah, dan hanya entri "lontar" yang ditambah atau dibuang.
 """
-import argparse, json, os, platform, shutil, sys
+import argparse, json, os, platform, re, shutil, sys
 from datetime import datetime
 from pathlib import Path
 
@@ -118,6 +118,30 @@ def _json_object_end(text, start):
     return -1
 
 
+def _mcp_span(text):
+    i = text.find('"mcp"')
+    if i < 0:
+        return None
+    open_idx = text.find("{", i)
+    if open_idx < 0:
+        return None
+    end = _json_object_end(text, open_idx)
+    return (open_idx, end) if end > 0 else None
+
+
+def _runtime_root():
+    """Folder stabil untuk dipakai MCP, supaya path npm/npx tidak hilang saat update."""
+    package = HERE.parent
+    if "node_modules" not in package.parts:
+        return package
+    dest = Path(os.environ.get("LONTAR_RUNTIME")
+                or (Path.home() / ".local" / "share" / "lontar" / "runtime"))
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(package / "src", dest / "src", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    return dest
+
+
 def install_opencode(directory=None, python=None):
     """Tambah entri MCP `lontar` dan plugin hook ke OpenCode, tanpa merusak komentar."""
     d = Path(directory or opencode_dir())
@@ -125,17 +149,20 @@ def install_opencode(directory=None, python=None):
     if not config:
         raise SystemExit(f"konfigurasi OpenCode tidak ditemukan di {d}. Jalankan OpenCode sekali dulu.")
     text = config.read_text(encoding="utf-8")
-    if '"lontar"' not in text:
-        idx = text.find('"mcp"')
-        open_idx = text.find("{", idx) if idx >= 0 else -1
-        end = _json_object_end(text, open_idx) if open_idx >= 0 else -1
-        if end < 0:
-            raise SystemExit('bagian "mcp" tidak ditemukan. Tambahkan manual, lihat docs/INSTALL.md.')
-        inner = text[open_idx + 1:end]
+    span = _mcp_span(text)
+    if span is None:
+        raise SystemExit('bagian "mcp" tidak ditemukan. Tambahkan manual, lihat docs/INSTALL.md.')
+    open_idx, end = span
+    inner = text[open_idx + 1:end]
+    if not re.search(r'"lontar"\s*:', inner):
+        runtime = _runtime_root()
         entry = (f'\n    "lontar": {{"type": "local", "command": '
-                 f'[{json.dumps(python or sys.executable)}, {json.dumps(str(HERE / "memory.py"))}, "serve"]}}')
+                 f'[{json.dumps(python or sys.executable)}, {json.dumps(str(runtime / "src" / "memory.py"))}, "serve"]}}')
         if inner.strip():
-            text = text[:end] + "," + entry + text[end:]
+            pos = end - 1
+            while pos > open_idx and text[pos].isspace():
+                pos -= 1
+            text = text[:pos + 1] + "," + entry + text[end:]
         else:
             text = text[:open_idx + 1] + entry + "\n  " + text[end:]
         backup(config)
@@ -146,7 +173,7 @@ def install_opencode(directory=None, python=None):
     src = HERE.parent / "integrations" / "opencode" / "plugin.js"
     code = src.read_text(encoding="utf-8").replace(
         'const INSTALLED_HOME = "__LONTAR_HOME__";',
-        f'const INSTALLED_HOME = {json.dumps(str(HERE.parent))};')
+        f'const INSTALLED_HOME = {json.dumps(str(_runtime_root()))};')
     (plugin_dir / "index.js").write_text(code, encoding="utf-8")
     (plugin_dir / "package.json").write_text(
         json.dumps({"name": "lontar-opencode-plugin", "type": "module", "private": True}, indent=2),
@@ -160,18 +187,28 @@ def uninstall_opencode(directory=None):
     removed = False
     if config:
         text = config.read_text(encoding="utf-8")
-        marker = '"lontar"'
-        if marker in text:
-            start = text.find(marker)
-            brace = text.find("{", start)
-            end = _json_object_end(text, brace)
-            if end > 0:
-                line_start = text.rfind("\n", 0, start)
-                line_end = text.find("\n", end)
-                text = text[:line_start] + text[line_end:]
-                backup(config)
-                config.write_text(text, encoding="utf-8")
-                removed = True
+        span = _mcp_span(text)
+        if span:
+            open_idx, end = span
+            inner = text[open_idx + 1:end]
+            m = re.search(r'"lontar"\s*:', inner)
+            if m:
+                key_start = open_idx + 1 + m.start()
+                brace = text.find("{", key_start)
+                obj_end = _json_object_end(text, brace)
+                if obj_end > 0:
+                    before, after = text[:key_start], text[obj_end + 1:]
+                    trimmed = before.rstrip()
+                    if trimmed.endswith(","):
+                        before = trimmed[:-1]
+                    else:
+                        rest = after.lstrip()
+                        if rest.startswith(","):
+                            after = rest[1:]
+                    text = before + after
+                    backup(config)
+                    config.write_text(text, encoding="utf-8")
+                    removed = True
     plugin_dir = d / "plugins" / "lontar"
     if plugin_dir.exists():
         import shutil as _shutil

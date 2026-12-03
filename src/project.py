@@ -42,11 +42,21 @@ def slug_for(path):
 def db_path(project):
     d = HOME / "projects" / slug_for(project)
     d.mkdir(parents=True, exist_ok=True)
+    for target, mode in ((HOME, 0o700), (d, 0o700)):
+        try:
+            os.chmod(target, mode)
+        except OSError:
+            pass
     return d / "index.db"
 
 
 def connect(project):
-    con = sqlite3.connect(db_path(project))
+    path = db_path(project)
+    con = sqlite3.connect(path)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
     con.row_factory = sqlite3.Row
     con.executescript("""
     CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, kind TEXT, size INT, mtime REAL,
@@ -264,6 +274,10 @@ def allow(project):
     lines = set(f.read_text(encoding="utf-8").splitlines()) if f.exists() else set()
     lines.add(root)
     f.write_text("\n".join(sorted(lines)) + "\n", encoding="utf-8")
+    try:
+        os.chmod(f, 0o600)
+    except OSError:
+        pass
     return root
 
 

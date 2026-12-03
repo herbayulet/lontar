@@ -23,6 +23,12 @@ def main():
 
     r = run(["tidakada"])
     assert r.returncode == 1 and "tidak dikenal" in r.stdout
+
+    # serve harus menjawab MCP lewat CLI, bukan cuma lewat memory.py
+    r = subprocess.run([sys.executable, "-I", str(HERE / "lontar.py"), "serve"],
+                       input='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n',
+                       text=True, capture_output=True)
+    assert r.returncode == 0 and "lontar-memory" in r.stdout, (r.stdout, r.stderr)
     print("selftest cli lulus")
 
 

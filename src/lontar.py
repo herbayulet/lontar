@@ -43,7 +43,12 @@ def main():
         print(f"perintah tidak dikenal: {name}\n")
         print(__doc__)
         sys.exit(1)
-    sys.argv = [f"lontar {name}"] + sys.argv[2:]
+    tail = sys.argv[2:]
+    if name == "serve":
+        # memory.main butuh nama perintahnya sendiri; modul lain membaca subperintah.
+        sys.argv = [f"lontar {name}", "serve"] + tail
+    else:
+        sys.argv = [f"lontar {name}"] + tail
     COMMANDS[name].main()
 
 

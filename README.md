@@ -58,6 +58,8 @@ npx lontar install --opencode   # writes the MCP entry and the hook plugin
 Then reopen OpenCode. On the next session it injects a short project context and
 records your prompt locally, with no model call.
 
+All install paths, uninstall, and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+
 Python only, without npm:
 
 ```bash
@@ -223,6 +225,8 @@ The same suite runs on Linux, macOS, and Windows in CI.
 ## Status
 
 Early. Memory, project index, tasks, dashboard, coach, arena, blueprint, and news are implemented and tested. The arena has not yet been run against another skill optimizer, so no comparative claim is made anywhere in this repository.
+
+What is tested, measured, and still open: [docs/QA.md](docs/QA.md).
 
 ## License
 

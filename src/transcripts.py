@@ -77,8 +77,10 @@ def claude_texts(root, project="", sessions=2, lines=8):
     files = sorted(root.glob("*/*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
     out = []
     for f in files:
-        if project and project.strip("/") not in str(f) and project.strip("/") not in read_tail(f, 4096):
-            continue
+        if project:
+            needle = json.dumps(project.rstrip("/"))
+            if needle not in str(f) and needle not in read_tail(f, 8192):
+                continue
         rows = []
         for line in read_tail(f).splitlines():
             try:

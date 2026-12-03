@@ -1,0 +1,52 @@
+# Quality checks
+
+What is tested automatically, what was measured by hand, and what is still open.
+Snapshot: 3 December 2026, version 0.3.0.
+
+## Run everything
+
+```bash
+for t in tests/test_*.py; do python3 "$t" || break; done
+node integrations/opencode/plugin.test.mjs
+```
+
+CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
+
+## Covered by tests
+
+| Area | Test | Checks |
+|---|---|---|
+| Memory | `test_memory.py` | add, dedupe, search, export visibility, MCP stdio, HTTP auth, aliases, prompt capture |
+| Data safety | `test_security.py` | DB 600 and folder 700, capture opt-out, row cap, 2000-char cap, malformed FTS, unicode, index skips `.env`/keys/agent folders, allow-list does not leak sibling prefixes, transcript project isolation |
+| Installer | `test_install.py` | Claude config backup, OpenCode MCP entry, JSONC comments preserved, idempotent, uninstall, frozen-binary mode |
+| Plugin | `plugin.test.mjs` | context injected once, prompt captured, empty prompt ignored |
+| Scale | `test_scale.py` | 300 files, reindex, search, brief size, 3 MB file skipped |
+| Concurrency | `test_concurrency.py` | 4 writers plus prompt capture on one database, no lock errors |
+| CLI | `test_cli.py` | help, local probe, tasks, unknown command, `serve` over stdio |
+| Tasks | `test_tasks.py` | check fails, done refused, forced visible, report exit codes |
+| Others | arena, coach, blueprint, dashboard, demo, news, transcripts | module behaviour without network or model |
+
+## Measured by hand
+
+| Metric | Value | How |
+|---|---|---|
+| MCP process idle | 22.9 MB | `/proc/<pid>/status` after initialize |
+| Session context (`begin`) | 0.11 s, 24 MB transient | `time`, empty project |
+| Prompt capture | 0.11 s | `time`, one insert |
+| Index 300 small files | 0.08 s, 0.3 MB | `test_scale.py` |
+| Index real repo (498 files) | 1.5 s | `cariproperti-cms` |
+| Package | 47 files, 175 KB | `npm pack --dry-run` |
+
+## Still open
+
+- No physical Windows test of the npm installer or the desktop launcher.
+- Hook API is undocumented; a client update can stop injection and capture.
+  MCP tools keep working.
+- Prompt capture has no secret redaction. It is local, capped, and can be turned
+  off with `LONTAR_CAPTURE=0`.
+- The HTTP MCP server has no rate limit or TLS. It binds to 127.0.0.1 and needs
+  the bearer token from `~/.agent-harness/http_token`.
+- No schema migration test beyond additive tables. Back up `memory.db` before
+  upgrading across minor versions.
+- No independent benchmark of coach/arena yet. No claim is made that it beats
+  another tool.
