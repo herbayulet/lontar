@@ -1,13 +1,16 @@
 """Dashboard HTML dari tugas dan catatan. Satu berkas, tanpa server, tanpa aset luar.
 
 usage:
-  python3 harness/dashboard.py --out dashboard.html [--project .]
+  python3 src/dashboard.py --out dashboard.html [--project .]
+  python3 src/dashboard.py --serve [--port 8766] [--no-open]
+  python3 src/lontar.py dashboard --serve
 
 Membaca semua proyek di $AGENT_HARNESS_HOME/projects/ dan catatan di memory.db.
 Hasilnya bisa dibuka dengan peramban mana pun, di Linux, macOS, atau Windows.
 """
-import argparse, html, json, os, sqlite3, sys
+import argparse, html, json, os, sqlite3, sys, threading, webbrowser
 from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
@@ -120,11 +123,72 @@ def build(project=""):
 </html>"""
 
 
+class _Server(ThreadingHTTPServer):
+    """Tanpa getfqdn: reverse DNS bisa menggantung saat offline."""
+
+    def server_bind(self):
+        import socketserver
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = host
+        self.server_port = port
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split("?")[0] not in ("/", "/index.html"):
+            self.send_error(404)
+            return
+        body = build().encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+def serve(host="127.0.0.1", port=8766, open_browser=True):
+    srv = None
+    for candidate in range(port, port + 20):
+        try:
+            srv = _Server((host, candidate), _Handler)
+            break
+        except OSError:
+            continue
+    if srv is None:
+        raise SystemExit(f"tidak ada port kosong di {host}:{port}-{port + 19}")
+    url = f"http://{host}:{srv.server_address[1]}/"
+    print(f"Lontar dashboard: {url}", flush=True)
+    print("Ctrl+C untuk berhenti. Halaman dibuat ulang setiap kali dibuka.", flush=True)
+    if open_browser:
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="dashboard.html")
     ap.add_argument("--project", default="")
+    ap.add_argument("--serve", action="store_true", help="jalankan server lokal dan cetak URL")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8766)
+    ap.add_argument("--no-open", action="store_true", help="jangan buka peramban otomatis")
     a = ap.parse_args()
+    if a.serve:
+        serve(a.host, a.port, open_browser=not a.no_open)
+        return
     out = Path(a.out)
     out.write_text(build(a.project), encoding="utf-8")
     print(f"dashboard ditulis ke {out.resolve()}")

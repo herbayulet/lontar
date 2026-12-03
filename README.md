@@ -81,6 +81,15 @@ python3 src/demo.py --fast
 Windows: `python` instead of `python3`. The npm package is prepared but not
 published yet; use one of the paths above.
 
+Want the dashboard as a local page with a URL?
+
+```bash
+python3 src/dashboard.py --serve
+```
+
+It prints `http://127.0.0.1:8766/`, opens your browser, and rebuilds the page on
+every load. No Live Server extension needed.
+
 All install paths, uninstall, and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Why not just chat memory
@@ -181,7 +190,7 @@ Every required section is enforced; empty sections fail the check.
 |---|---|
 | `memory.py` | Notes, FTS5 search, MCP stdio and HTTP with a bearer token |
 | `project.py` | Folder index: symbols, headings, summaries. `allow` controls MCP access |
-| `dashboard.py` | One static HTML page: task tables and recent notes |
+| `dashboard.py` | One page: tasks and recent notes. `--serve` gives a local URL, refreshed on every load |
 | `news.py` | Weekly RSS digest, deduplicated, six items per source |
 | `local.py`, `setup.py` | Detect RAM and VRAM, suggest an Ollama model that fits |
 | `install.py` | Write the Claude Desktop config, with backup, no admin rights |

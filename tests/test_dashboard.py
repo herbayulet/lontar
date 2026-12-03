@@ -27,6 +27,22 @@ def main():
         assert "<script>alert" not in text, "skrip bocor"
         assert "clean done" in text and "2</b>" in text, text[:200]
         assert "Catatan" in text
+
+        # Mode server: cetak URL, halaman diambil lewat HTTP
+        import urllib.request
+        proc = subprocess.Popen([sys.executable, "-I", str(HERE / "dashboard.py"),
+                                 "--serve", "--port", "0", "--no-open"],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+        try:
+            line = proc.stdout.readline().strip()
+            assert line.startswith("Lontar dashboard: http://"), line
+            url = line.split(": ", 1)[1]
+            with urllib.request.urlopen(url, timeout=10) as resp:
+                page = resp.read().decode("utf-8")
+            assert resp.status == 200 and "Lontar" in page and "Catatan" in page
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
     print("selftest dashboard lulus")
 
 
