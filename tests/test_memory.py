@@ -77,8 +77,8 @@ def main():
         # HTTP: tanpa token ditolak, dengan token menjawab
         import socket, time, urllib.request
         s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
-        proc = subprocess.Popen([sys.executable, "-I", str(HERE / "memory.py"), "serve",
-                                 "--http", "--port", str(port)],
+        proc = subprocess.Popen([sys.executable, "-I", "-u", "-X", "faulthandler", str(HERE / "memory.py"),
+                                 "serve", "--http", "--port", str(port)],
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 env=dict(env, PYTHONUNBUFFERED="1", PYTHONFAULTHANDLER="1"))
         try:
