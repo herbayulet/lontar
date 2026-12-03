@@ -19,6 +19,9 @@ import argparse, hashlib, json, os, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from memory import redact  # noqa: E402
+
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 STATUS = ("todo", "done", "forced")
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build",
@@ -158,6 +161,7 @@ def cmd_check(a):
             print(f"#{t['id']} {t['title']}: manual, cannot be machine-checked")
             continue
         ok, ev = run_check(t["check"], proj)
+        ev = redact(ev)
         t["evidence"] = ev
         t["updated_at"] = now()
         t["input_hash"] = fp

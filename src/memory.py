@@ -197,7 +197,10 @@ def put(con, body, title="", project="", tags="", kind="note", source="manual",
     body = (body or "").strip()
     if not body:
         raise ValueError("note body is empty")
-    title = (title or body.splitlines()[0])[:120]
+    # Catatan ditulis agen, jadi rahasia yang ikut terkirim tidak boleh tersimpan
+    # apa adanya. Sensor ini pola umum, bukan jaminan.
+    body = redact(body)
+    title = redact(title or body.splitlines()[0])[:120]
     h = digest(title, body)
     if con.execute("select 1 from notes where content_hash=?", (h,)).fetchone():
         return None
