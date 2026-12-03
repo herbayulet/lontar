@@ -28,6 +28,7 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
 | Promotion gate | `test_optimize.py` | candidate from an external optimizer is accepted only on validation gain; rejected run exits non-zero |
 | Migration | `test_migration.py` | old database gets the new column, one backup is made, fresh database starts at the current version |
 | Benchmark | `test_benchmark.py` | runner records pass rate, tokens, failures, and repeats |
+| Claims | `test_claims.py` | six README claims pass, the table lists them all, a missing check fails |
 | Others | arena, coach, blueprint, dashboard, demo, news, transcripts | module behaviour without network or model |
 
 ## Measured by hand

@@ -262,6 +262,17 @@ tools.
 - Windows and macOS installers have CI coverage but no physical test yet.
 - The coach and arena have no independent benchmark.
 
+## Claims
+
+Six claims in this file are checked by a command, not by a promise:
+
+```bash
+python3 src/claims.py
+```
+
+It exits 0 only while all six hold. Each claim with its command is listed in
+[docs/CLAIMS.md](docs/CLAIMS.md).
+
 ## Tests
 
 ```bash
