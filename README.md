@@ -59,6 +59,8 @@ Then reopen OpenCode. On the next session it injects a short project context and
 records your prompt locally, with no model call.
 
 All install paths, uninstall, and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+No Node? There is a one-line script for Windows, macOS, and Linux, plus a
+Python-free binary release.
 
 Python only, without npm:
 

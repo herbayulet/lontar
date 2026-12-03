@@ -1,53 +1,84 @@
 # Install
 
-Lontar runs on Python 3.10+ and talks to assistants over MCP. There is no
-account and no cloud. The npm package is a small launcher; the product is Python.
+Lontar is local: no account, no cloud. Pick one path.
 
-## OpenCode
+| You are | Windows | macOS / Linux |
+|---|---|---|
+| Use OpenCode, have Node | `npx lontar install --opencode` | same |
+| Have Python 3.10+ | `irm .../install.ps1 \| iex` | `curl .../install.sh \| sh` |
+| No Python, no Node | download `lontar-windows.exe` from Releases | download `lontar-macos` or `lontar-linux` |
 
-```bash
-npx lontar install --opencode
-```
+All data lives in `~/.agent-harness` (Windows: `%USERPROFILE%\.agent-harness`).
 
-This writes one MCP entry and one hook plugin into `~/.config/opencode`:
-
-- `opencode.jsonc` gets a `lontar` server, comments preserved, old file backed up.
-- `plugins/lontar/` gets the hook: session context injection and prompt capture.
-
-Restart OpenCode. In the next session, the assistant receives a short `<lontar>`
-block and each prompt is appended to the local database.
-
-If OpenCode is installed elsewhere, point the installer at its config folder:
+## One command with npm (all systems)
 
 ```bash
-npx lontar install --opencode --dir /path/to/opencode-config
+npx lontar install --opencode     # OpenCode: MCP entry + hook plugin
+npx lontar install --claude       # Claude Desktop: MCP entry
 ```
 
-Uninstall:
+Node is only a launcher; the server is Python. Restart the client afterwards.
+
+## Windows without Node
+
+PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
+```
+
+Options:
+
+```powershell
+.\install.ps1 -Client claude -AddPath
+.\install.ps1 -Local .              # from a cloned repo
+```
+
+Installs to `%LOCALAPPDATA%\Lontar`, creates `lontar.cmd`, and optionally adds it
+to the user PATH. Requires Python 3.10+.
+
+## macOS and Linux without Node
 
 ```bash
-npx lontar uninstall
+curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
 ```
 
-## Claude Desktop
+Options:
 
 ```bash
-npx lontar install --claude
+sh install.sh --client claude
+sh install.sh --local . --dest ~/.local/share/lontar
 ```
 
-Then restart Claude Desktop. The config file is backed up before it is changed.
+Installs to `~/.local/share/lontar` and writes `~/.local/bin/lontar`. Add that
+folder to PATH if the script tells you to.
 
-## Without npm
+## Binary, no Python
+
+Download from [Releases](https://github.com/herbayulet/lontar/releases):
+
+- `lontar-windows.exe`
+- `lontar-macos` (Apple Silicon / Intel build as provided by the runner)
+- `lontar-linux`
+
+Then:
 
 ```bash
-git clone https://github.com/herbayulet/lontar
-cd lontar
-python3 src/install.py --opencode     # or --claude
+./lontar-linux install --claude
+./lontar-macos install --claude
+lontar-windows.exe install --claude
 ```
 
-## Claude Code, Cursor, Zed
+Binary mode installs the MCP server only. The hook plugin (auto context and
+prompt capture) needs the Python source, so it is skipped.
 
-Add the stdio server manually:
+Unsigned builds: Windows SmartScreen and macOS Gatekeeper will warn. On macOS,
+right-click → Open once, or `xattr -d com.apple.quarantine ./lontar-macos`.
+There is no code signing certificate yet.
+
+## Manual MCP entry
+
+For Claude Code, Cursor, Zed, or any other stdio client:
 
 ```json
 {
@@ -66,45 +97,37 @@ The exact key name differs per client. The command is always the same.
 
 - Database: `~/.agent-harness/memory.db` (mode 600, folder 700).
 - Project indexes: `~/.agent-harness/projects/<slug>/index.db`.
-- Allowed folders: `~/.agent-harness/allow.txt` — a project must be allowed
+- Allowed folders: `~/.agent-harness/allow.txt`. A project must be allowed
   before MCP tools can read it:
 
 ```bash
-python3 src/project.py index --project /path/to/project
-python3 src/project.py allow --project /path/to/project
+lontar project index --project /path/to/project
+lontar project allow --project /path/to/project
 ```
 
-Set `AGENT_HARNESS_HOME` to move all of it somewhere else.
+Set `AGENT_HARNESS_HOME` to move all of it.
 
 ## Prompt capture
 
-On by default when the OpenCode plugin is installed. Stored locally: the first
-2000 characters of each user prompt, at most 5000 rows, oldest pruned first. No
-model call, no embedding, no upload.
-
-Turn it off:
-
-```bash
-export LONTAR_CAPTURE=0
-```
+On by default with the OpenCode plugin. Stored locally: first 2000 characters
+per prompt, at most 5000 rows, oldest pruned first. No model call, no embedding,
+no upload. Turn it off with `LONTAR_CAPTURE=0`.
 
 ## Uninstall
 
 ```bash
-npx lontar uninstall     # removes the MCP entry and the hook plugin
+npx lontar uninstall     # or: lontar uninstall
 ```
 
-Your data stays in `~/.agent-harness`. Delete that folder yourself if you want a
-clean slate. This is deliberate: an uninstall should not destroy notes by
-surprise.
+Removes the MCP entry and hook plugin. Your data stays until you delete
+`~/.agent-harness` yourself.
 
 ## Troubleshooting
 
-- `lontar: Python 3.10+ not found` — install Python and make sure `python3` (or
-  `python` on Windows) is on PATH, or set `LONTAR_PYTHON`.
-- MCP server does not start — run the command from the config by hand and read
-  the error: `python3 ~/.agent-harness/.../memory.py serve` (path depends on how
-  it was installed).
-- Hooks do nothing — the hook API may have changed. MCP tools keep working even
-  if the hook fails; check the OpenCode log for `[lontar]`.
-- Project tools say `not allowed yet` — run `project.py allow` for that folder.
+- `Python 3.10+ not found` — install Python, or use the binary release.
+- MCP server does not start — run the configured command by hand and read the
+  error.
+- Hooks do nothing — the client hook API may have changed. MCP tools keep
+  working; look for `[lontar]` in the client log.
+- `not allowed yet` — run `project allow` for that folder.
+- macOS says the binary is damaged — remove the quarantine flag, or use npm.

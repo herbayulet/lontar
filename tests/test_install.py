@@ -72,6 +72,19 @@ def main():
         sys.frozen = True
         try:
             assert setup_entry_for_test()["args"] == ["serve"]
+
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("install_frozen", HERE / "install.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            frozen_cfg = Path(d) / "opencode-frozen"
+            frozen_cfg.mkdir()
+            ffile = frozen_cfg / "opencode.jsonc"
+            ffile.write_text('{"mcp": {}}\n', encoding="utf-8")
+            config, plugin = mod.install_opencode(directory=str(frozen_cfg))
+            assert plugin is None, "binary tidak boleh memasang hook yang butuh src"
+            data = json.loads(ffile.read_text(encoding="utf-8"))
+            assert data["mcp"]["lontar"]["command"] == [sys.executable, "serve"], data
         finally:
             del sys.frozen
     print("selftest install lulus")

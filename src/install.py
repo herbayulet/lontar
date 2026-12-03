@@ -40,8 +40,14 @@ def config_path(directory=None):
     return Path(directory or claude_dir()) / "claude_desktop_config.json"
 
 
+def mcp_command():
+    """Perintah MCP. Saat dibungkus jadi .exe, binernya sendiri yang menjalankan serve."""
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "serve"]
+    return [sys.executable, str(HERE / "memory.py"), "serve"]
+
+
 def server_entry():
-    # Saat dibungkus jadi .exe, perintahnya adalah biner itu sendiri, bukan python + skrip.
     if getattr(sys, "frozen", False):
         return {"command": sys.executable, "args": ["serve"]}
     return {"command": sys.executable, "args": [str(HERE / "memory.py"), "serve"]}
@@ -156,8 +162,7 @@ def install_opencode(directory=None, python=None):
     inner = text[open_idx + 1:end]
     if not re.search(r'"lontar"\s*:', inner):
         runtime = _runtime_root()
-        entry = (f'\n    "lontar": {{"type": "local", "command": '
-                 f'[{json.dumps(python or sys.executable)}, {json.dumps(str(runtime / "src" / "memory.py"))}, "serve"]}}')
+        entry = f'\n    "lontar": {{"type": "local", "command": {json.dumps(mcp_command() if getattr(sys, "frozen", False) else [python or sys.executable, str(runtime / "src" / "memory.py"), "serve"])}}}'
         if inner.strip():
             pos = end - 1
             while pos > open_idx and text[pos].isspace():
@@ -167,6 +172,10 @@ def install_opencode(directory=None, python=None):
             text = text[:open_idx + 1] + entry + "\n  " + text[end:]
         backup(config)
         config.write_text(text, encoding="utf-8")
+
+    if getattr(sys, "frozen", False):
+        # Binary tidak membawa plugin hook; MCP tetap terpasang.
+        return config, None
 
     plugin_dir = d / "plugins" / "lontar"
     plugin_dir.mkdir(parents=True, exist_ok=True)
@@ -265,8 +274,11 @@ def main():
     if a.opencode:
         config, plugin = install_opencode(a.dir or None)
         print(f"OpenCode disambungkan: {config}")
-        print(f"plugin hook dipasang: {plugin}")
-        print("Buka ulang OpenCode. Hook akan menyuntik konteks dan merekam prompt.")
+        if plugin:
+            print(f"plugin hook dipasang: {plugin}")
+            print("Buka ulang OpenCode. Hook akan menyuntik konteks dan merekam prompt.")
+        else:
+            print("mode binary: hook dilewati. MCP tetap aktif; auto-inject dan capture tidak.")
 
     if a.claude:
         p, b = connect_claude(a.dir)
