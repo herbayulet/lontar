@@ -26,7 +26,7 @@ HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness")
 DB = HOME / "memory.db"
 MCP_VERSION = "2025-06-18"
 SUPPORTED_PROTOCOLS = (MCP_VERSION, "2025-11-25")
-SERVER_VERSION = "0.3.0"
+SERVER_VERSION = "0.4.0"
 SCHEMA_VERSION = 2
 
 SCHEMA = """

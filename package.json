@@ -1,13 +1,38 @@
 {
   "name": "lontar",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local control plane for AI-assisted work: project memory, a task ledger that cannot lie, and checks you can rerun.",
   "license": "MIT",
   "type": "module",
-  "bin": { "lontar": "bin/lontar.js" },
-  "files": ["bin", "src", "integrations", "docs", "assets", "benchmarks", "README.md", "LICENSE"],
-  "engines": { "node": ">=16" },
-  "repository": { "type": "git", "url": "git+https://github.com/herbayulet/lontar.git" },
+  "bin": {
+    "lontar": "bin/lontar.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "integrations",
+    "docs",
+    "assets",
+    "benchmarks",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/herbayulet/lontar.git"
+  },
   "homepage": "https://github.com/herbayulet/lontar",
-  "keywords": ["mcp", "local-first", "sqlite", "ai-agents", "task-management", "claude", "opencode", "spec-driven-development"]
+  "keywords": [
+    "mcp",
+    "local-first",
+    "sqlite",
+    "ai-agents",
+    "task-management",
+    "claude",
+    "opencode",
+    "spec-driven-development"
+  ]
 }

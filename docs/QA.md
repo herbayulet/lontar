@@ -1,7 +1,7 @@
 # Quality checks
 
 What is tested automatically, what was measured by hand, and what is still open.
-Snapshot: 3 December 2026, version 0.3.0.
+Snapshot: 3 December 2026, version 0.4.0.
 
 ## Run everything
 

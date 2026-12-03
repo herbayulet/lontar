@@ -64,6 +64,9 @@ def main():
         # Versi server tidak boleh melenceng dari paket npm.
         pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         assert pkg["version"] == m.SERVER_VERSION, (pkg["version"], m.SERVER_VERSION)
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        first = next(l for l in changelog.splitlines() if l.startswith("## "))
+        assert m.SERVER_VERSION in first, (first, m.SERVER_VERSION)
     print("selftest MCP lulus")
 
 
