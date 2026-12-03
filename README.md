@@ -34,11 +34,31 @@ It does not make the model smarter. It makes the work checkable.
 | Task ledger | A task becomes `done` when its check exits 0. `--force` is recorded, not hidden |
 | Stale evidence | A pass is marked stale when the files change, and `report` fails until you re-run it |
 | Failure traces | Every check leaves a pass/fail label with the agent, model, and skill that ran it |
-| Skill training | A rewritten skill is kept only if it scores better on tasks it was not written against |
-| ML promotion gate | GEPA, DSPy, or any optimizer can propose; Lontar decides whether the proposal wins |
-| Design documents | 5, 10, or 14 documents, each with required sections. Empty sections fail the check |
+| Skill training (experimental) | A rewritten skill is kept only if it scores better on tasks it was not written against |
+| ML promotion gate (experimental) | GEPA, DSPy, or any optimizer can propose; Lontar decides whether the proposal wins |
+| Design documents (experimental) | 5, 10, or 14 documents, each with required sections. Empty sections fail the check |
 | Dashboard | One local page with tasks and all your notes, searchable |
 | Client reach | Claude Desktop, Claude Code, OpenCode, Cursor, Gemini CLI, Zed |
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Clients speak MCP to one local process; memory, project index, tasks, traces, claims, and the dashboard read one SQLite file" width="880">
+</p>
+
+"Experimental" means the command and its output can change, and no independent
+benchmark exists. The core does not depend on it.
+
+## What it costs
+
+Two numbers matter every session: what gets injected, and what runs on your
+machine.
+
+- The session block is capped at 2,600 characters, about 650 tokens.
+- The project brief here is 623 characters; the index it summarizes is 21,479
+  characters over 83 files.
+- Storing a prompt is one SQLite insert. The OpenCode plugin keeps one Python
+  worker per session, so twenty prompts cost 114 ms of CPU instead of 2,002 ms
+  from twenty separate processes.
+- No embedding model runs, and no model call is made to store or find a note.
 
 ## Why not another chat-memory tool
 
@@ -285,10 +305,12 @@ tested, measured, and still open: [docs/QA.md](docs/QA.md).
 
 ## Status
 
-Early. Memory, project index, tasks, traces, dashboard, coach, arena, blueprint,
-and news work and are tested. The arena has not been run against another skill
-optimizer, so no comparative claim is made. Treat it as a tool for people who
-want their AI work checked, not as a finished platform.
+Early. The core is memory, project index, tasks, traces, dashboard, and the
+claims page; those are tested on Linux, macOS, and Windows. Coach, arena,
+optimize, blueprint, and news are experimental and marked as such in the CLI.
+The arena has not been run against another skill optimizer, so no comparative
+claim is made. Treat it as a tool for people who want their AI work checked, not
+as a finished platform.
 
 ## License
 
