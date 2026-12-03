@@ -81,14 +81,22 @@ def main():
                                  "--http", "--port", str(port)],
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
         try:
-            for _ in range(50):
+            started = False
+            for _ in range(100):
+                if proc.poll() is not None:
+                    break
                 try:
                     socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    started = True
                     break
                 except OSError:
                     time.sleep(0.1)
+            if not started:
+                err = proc.stderr.read() if proc.poll() is not None else "(server masih jalan)"
+                raise AssertionError(f"server HTTP tidak siap di port {port}: {err}")
             token = (home / "http_token").read_text(encoding="utf-8").strip()
             body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}).encode()
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
             def post(auth=None):
                 req = urllib.request.Request(f"http://127.0.0.1:{port}/mcp", data=body,
@@ -96,7 +104,7 @@ def main():
                 if auth:
                     req.add_header("Authorization", f"Bearer {auth}")
                 try:
-                    with urllib.request.urlopen(req, timeout=5) as resp:
+                    with opener.open(req, timeout=5) as resp:
                         return resp.status, json.loads(resp.read())
                 except urllib.error.HTTPError as e:
                     return e.code, json.loads(e.read())
@@ -108,6 +116,12 @@ def main():
         finally:
             proc.terminate()
             proc.wait(timeout=10)
+            err = proc.stderr.read()
+            if err.strip():
+                print("server stderr:", err.strip()[:500])
+
+        con.close()
+        con2.close()
 
     print("selftest lulus")
 
