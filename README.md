@@ -123,12 +123,13 @@ python3 src/tasks.py report
 - `check` runs each command in the project folder. Exit code 0 is a pass.
 - `done` leaves the status unchanged when the check fails.
 - `--force` marks the task `forced`, so the shortcut appears in the report.
-- `report` exits non-zero while any task is unfinished.
+- `report` exits non-zero while any task is unfinished or its evidence is stale.
 - A `--manual` task cannot be machine-checked. You close it yourself.
 
 A passing check proves that a command exited 0 for the current files. It does
-not prove the work is correct, and the result is not yet invalidated
-automatically when the files change. Re-run `check` before trusting an old pass.
+not prove the work is correct. Each pass stores a fingerprint of the project
+(paths, sizes, mtimes); when files change, the pass is marked `stale` and `report`
+fails until you run `check` again.
 
 ## Skill training
 

@@ -21,10 +21,37 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 STATUS = ("todo", "done", "forced")
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build",
+             ".next", ".tokensave", ".cache", "target", "vendor", ".idea", ".vscode",
+             ".opencode", ".claude", ".serena", "coverage", "graphify-out"}
 
 
 def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fingerprint(project):
+    """Sidik jari ringan dari isi folder: path, ukuran, mtime.
+
+    Cukup untuk mendeteksi input yang berubah setelah check lulus. Bukan hash
+    konten, jadi perubahan yang mempertahankan mtime dan ukuran tidak tertangkap.
+    """
+    root = Path(project).resolve()
+    h = hashlib.sha256()
+    try:
+        for p in sorted(root.rglob("*")):
+            if any(part in SKIP_DIRS for part in p.parts):
+                continue
+            if not p.is_file():
+                continue
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            h.update(f"{p.relative_to(root)}\0{st.st_size}\0{st.st_mtime_ns}\n".encode("utf-8"))
+    except OSError:
+        return ""
+    return h.hexdigest()[:16]
 
 
 def slug_for(path):
@@ -71,6 +98,11 @@ def find(data, tid):
     return None
 
 
+def is_stale(t, current):
+    return bool(t.get("input_hash") and current and t["input_hash"] != current
+                and t["status"] in ("done", "forced"))
+
+
 def cmd_add(a):
     path, proj = store(a.project)
     data = load(path)
@@ -90,8 +122,10 @@ def cmd_list(a):
     if not data["tasks"]:
         print("no tasks yet")
         return
+    fp = fingerprint(a.project)
     for t in data["tasks"]:
-        print(f"#{t['id']:<3} {t['status']:<6} {t['title']}"
+        stale = " [stale]" if is_stale(t, fp) else ""
+        print(f"#{t['id']:<3} {t['status']:<6} {t['title']}{stale}"
               + (f"  [{t['evidence']}]" if t["evidence"] else ""))
 
 
@@ -102,6 +136,7 @@ def cmd_check(a):
     if not picked:
         sys.exit("task not found")
     failed = 0
+    fp = fingerprint(proj)
     for t in picked:
         if t["manual"]:
             print(f"#{t['id']} {t['title']}: manual, cannot be machine-checked")
@@ -109,6 +144,8 @@ def cmd_check(a):
         ok, ev = run_check(t["check"], proj)
         t["evidence"] = ev
         t["updated_at"] = now()
+        t["input_hash"] = fp
+        t["checked_at"] = now()
         if ok and t["status"] == "todo":
             t["status"] = "done"
             print(f"#{t['id']} passed, marked done: {t['title']}")
@@ -126,11 +163,13 @@ def cmd_check(a):
 def cmd_done(a):
     path, proj = store(a.project)
     data = load(path)
+    fp = fingerprint(proj)
     t = find(data, a.id)
     if not t:
         sys.exit("task not found")
     if a.force:
-        t.update(status="forced", note=a.note or "selesai paksa", updated_at=now())
+        t.update(status="forced", note=a.note or "selesai paksa", updated_at=now(),
+                 input_hash=fp, checked_at=now())
     elif t["manual"]:
         t.update(status="done", note=a.note or "manual", updated_at=now())
     else:
@@ -141,6 +180,8 @@ def cmd_done(a):
             save(path, data)
             sys.exit(f"#{t['id']} has not passed, status unchanged: {t['evidence']}")
         t["status"] = "done"
+        t["input_hash"] = fp
+        t["checked_at"] = now()
     save(path, data)
     print(f"#{t['id']} {t['status']}: {t['title']}")
 
@@ -151,7 +192,7 @@ def cmd_reopen(a):
     t = find(data, a.id)
     if not t:
         sys.exit("task not found")
-    t.update(status="todo", evidence="", updated_at=now())
+    t.update(status="todo", evidence="", updated_at=now(), input_hash="", checked_at="")
     save(path, data)
     print(f"#{t['id']} reopened")
 
@@ -165,14 +206,17 @@ def cmd_report(a):
         return
     print(f"project: {proj}")
     print(f"{'id':>3}  {'status':<7} {'title':<40} evidence")
+    fp = fingerprint(proj)
+    stale = [t for t in rows if is_stale(t, fp)]
     for t in rows:
         title = t["title"][:38]
         ev = (t["evidence"] or t["note"] or "-")[:40]
-        print(f"{t['id']:>3}  {t['status']:<7} {title:<40} {ev}")
+        label = "stale" if is_stale(t, fp) else t["status"]
+        print(f"{t['id']:>3}  {label:<7} {title:<40} {ev}")
     done = sum(1 for t in rows if t["status"] == "done")
     forced = sum(1 for t in rows if t["status"] == "forced")
-    print(f"\n{done} clean, {forced} forced, {len(rows) - done - forced} open")
-    if done != len(rows):
+    print(f"\n{done} clean, {forced} forced, {len(rows) - done - forced} open, {len(stale)} stale")
+    if done != len(rows) or stale:
         sys.exit(1)
 
 

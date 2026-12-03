@@ -23,7 +23,7 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
 | Scale | `test_scale.py` | 300 files, reindex, search, brief size, 3 MB file skipped |
 | Concurrency | `test_concurrency.py` | 4 writers plus prompt capture on one database, no lock errors |
 | CLI | `test_cli.py` | help, local probe, tasks, unknown command, `serve` over stdio |
-| Tasks | `test_tasks.py` | check fails, done refused, forced visible, report exit codes |
+| Tasks | `test_tasks.py` | check fails, done refused, forced visible, report exit codes, stale evidence after files change |
 | Others | arena, coach, blueprint, dashboard, demo, news, transcripts | module behaviour without network or model |
 
 ## Measured by hand
