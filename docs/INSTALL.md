@@ -10,6 +10,22 @@ Lontar is local: no account, no cloud. Pick one path.
 
 All data lives in `~/.agent-harness` (Windows: `%USERPROFILE%\.agent-harness`).
 
+## Ask your AI to install it
+
+If your assistant can run commands on your machine (OpenCode, Claude Code,
+Cursor, a terminal agent), you can say:
+
+> Install Lontar from https://github.com/herbayulet/lontar
+> and connect it to OpenCode.
+
+The repository ships [AGENTS.md](../AGENTS.md) with exact steps: OS detection,
+fallback order, verification, and what not to touch. The agent still needs you to
+restart the client before the new tools appear.
+
+Web chat cannot do this: ChatGPT, Claude web, and Gemini web have no access to
+your filesystem. For those, install locally first, then the desktop app or CLI
+agent can use it.
+
 ## One command with npm (all systems)
 
 ```bash

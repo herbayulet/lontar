@@ -248,6 +248,17 @@ def make_launcher(directory=None):
     return f
 
 
+def check_opencode(directory=None):
+    d = Path(directory or opencode_dir())
+    config = next((p for p in (d / "opencode.jsonc", d / "opencode.json") if p.exists()), None)
+    if not config:
+        return False, d
+    text = config.read_text(encoding="utf-8")
+    span = _mcp_span(text)
+    inside = bool(span and re.search(r'"lontar"\s*:', text[span[0] + 1:span[1]]))
+    return inside, config
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--claude", action="store_true")
@@ -260,9 +271,11 @@ def main():
 
     if a.check:
         p = config_path(a.dir)
-        ok = p.exists() and NAME in json.loads(p.read_text(encoding="utf-8")).get("mcpServers", {})
-        print(("SIAP" if ok else "BELUM terpasang") + f": {p}")
-        sys.exit(0 if ok else 1)
+        cok = p.exists() and NAME in json.loads(p.read_text(encoding="utf-8")).get("mcpServers", {})
+        ook, op = check_opencode(a.dir or None)
+        print(("SIAP" if cok else "BELUM terpasang") + f": Claude Desktop {p}")
+        print(("SIAP" if ook else "BELUM terpasang") + f": OpenCode {op}")
+        sys.exit(0 if (cok or ook) else 1)
 
     if a.uninstall:
         p = disconnect_claude(a.dir)
