@@ -23,6 +23,12 @@ jobs:
           set -e
           for t in tests/test_*.py; do
             echo "::group::$t"
-            python "$t" || { echo "::error file=$t,line=1::test failed on ${{ matrix.os }} py${{ matrix.python }}"; exit 1; }
+            if ! out=$(python "$t" 2>&1); then
+              echo "$out"
+              msg=$(printf '%s' "$out" | tail -8 | tr '\n' ' ' | tr -d '\r' | cut -c1-900)
+              echo "::error file=$t,line=1::$msg"
+              exit 1
+            fi
+            echo "$out"
             echo "::endgroup::"
           done
