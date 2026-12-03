@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.12"]
     runs-on: ${{ matrix.os }}
     steps:
@@ -27,6 +27,41 @@ jobs:
           npm pack --dry-run
       - name: Run tests
         shell: bash
+        run: |
+          set -e
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            if ! out=$(python "$t" 2>&1); then
+              echo "$out"
+              msg=$(printf '%s' "$out" | tail -8 | tr '\n' ' ' | tr -d '\r' | cut -c1-900)
+              echo "::error file=$t,line=1::$msg"
+              exit 1
+            fi
+            echo "$out"
+            echo "::endgroup::"
+          done
+
+  # macOS runners are slow to start and scarce. Pull requests get Linux and
+  # Windows for a fast signal; every push to main also runs macOS.
+  macos:
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test OpenCode plugin
+        run: node integrations/opencode/plugin.test.mjs
+      - name: CLI and package smoke test
+        run: |
+          node bin/lontar.js --help
+          npm pack --dry-run
+      - name: Run tests
         run: |
           set -e
           for t in tests/test_*.py; do
