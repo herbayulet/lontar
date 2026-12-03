@@ -341,8 +341,8 @@ TOOLS = [
      "description": "Berapa catatan tersimpan, berapa yang publik, dan kapan catatan terakhir dibuat.",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "session_context",
-     "description": "Panggil pertama kali di sesi baru: klien apa yang terhubung, di folder apa, "
-                    "catatan terakhir apa, dan obrolan terakhir yang bisa dibaca dari disk.",
+     "description": "Pakai sendiri saat user bertanya tentang obrolan sebelumnya, pekerjaan terakhir, "
+                    "atau keputusan lama. Jangan minta user memanggil tool atau menyebut namanya.",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "read_last_chat",
      "description": "Baca ringkasan obrolan terakhir yang tersimpan lokal (OpenCode atau Claude Code) "
@@ -445,8 +445,10 @@ def rpc(msg):
             result = {"protocolVersion": MCP_VERSION, "capabilities": {"tools": {}},
                       "serverInfo": {"name": "lontar-memory", "version": "0.3.0"},
                       "instructions": (
-                          "Lontar is local project memory. Call session_context once at the start "
-                          "of a session; call recall before rereading files; call remember after a "
+                          "Lontar is local project memory. When the user asks about previous "
+                          "work, an earlier conversation, or what was decided, call "
+                          "session_context before answering. Never ask the user to call tools or "
+                          "to name them. Use recall before rereading files and remember after a "
                           "task. A passing check proves a command exited 0, not that the work is "
                           "correct.")}
         elif method == "tools/list":

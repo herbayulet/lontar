@@ -94,6 +94,29 @@ Unsigned builds: Windows SmartScreen and macOS Gatekeeper will warn. On macOS,
 right-click → Open once, or `xattr -d com.apple.quarantine ./lontar-macos`.
 There is no code signing certificate yet.
 
+## Claude Desktop: Chat tab vs Code tab
+
+The two tabs do not read the same configuration:
+
+| Tab | Config | Command |
+|---|---|---|
+| Chat | `claude_desktop_config.json` | `lontar install --claude` |
+| Code | Claude Code config (`~/.claude.json` + hooks) | `lontar install --claude-code` |
+
+Install both if you want Lontar in both tabs:
+
+```bash
+lontar install --claude
+lontar install --claude-code
+```
+
+Both tabs share one database, so notes from one appear in the other. Only the
+Code tab gets the prompt hook; the Chat tab relies on the MCP instructions, so
+the assistant calls the context tool itself when you ask about earlier work.
+
+You never need to name a tool. Ask normally: "do you remember what we decided
+last time?" and the assistant should look it up.
+
 ## Claude Code, Cursor, Gemini CLI
 
 One command each (config backed up first):

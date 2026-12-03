@@ -214,7 +214,12 @@ Run `python3 src/local.py` to see what this machine can hold. It reads RAM and V
 
 ## Session awareness
 
-`session_context` tells the assistant which client is connected, in which folder, and what the last notes were. On OpenCode and Claude Code it also appends the last readable local transcript, so a new session can pick up where the previous one stopped. It cannot read the chat history of Claude Desktop, ChatGPT, or Gemini: those live behind app stores with no supported API. See [docs/SESSIONS.md](docs/SESSIONS.md) for what is and is not possible.
+Ask "do you remember what we decided last time?" and the assistant looks it up
+itself; you never name a tool. Behind the scenes `session_context` returns the
+connected client, the folder, the last notes, and the last readable local
+transcript. It cannot read the chat history of Claude Desktop, ChatGPT, or
+Gemini: those live inside the apps with no supported API. See
+[docs/SESSIONS.md](docs/SESSIONS.md).
 
 ## Privacy
 
