@@ -14,7 +14,7 @@ usage:
 Tidak butuh admin, tidak menyentuh registry Windows. Konfigurasi lama dicadangkan
 sebelum diubah, dan hanya entri "lontar" yang ditambah atau dibuang.
 """
-import argparse, json, os, platform, re, shutil, sys
+import argparse, json, os, platform, re, shlex, shutil, sys
 from datetime import datetime
 from pathlib import Path
 
@@ -275,6 +275,10 @@ def claude_code_path():
     return Path(os.environ.get("CLAUDE_CONFIG") or (Path.home() / ".claude.json"))
 
 
+def claude_settings_path():
+    return Path(os.environ.get("CLAUDE_SETTINGS") or (Path.home() / ".claude" / "settings.json"))
+
+
 def cursor_path():
     return Path(os.environ.get("CURSOR_CONFIG") or (Path.home() / ".cursor" / "mcp.json"))
 
@@ -292,6 +296,68 @@ def installed_json(path):
     except json.JSONDecodeError:
         return False
     return NAME in (data.get("mcpServers") or {})
+
+
+def _quote_path(value):
+    return f'"{value}"' if os.name == "nt" else shlex.quote(str(value))
+
+
+def hook_command(client):
+    if getattr(sys, "frozen", False):
+        return None
+    return f"{_quote_path(sys.executable)} {_quote_path(HERE / 'memory.py')} hook --client {client}"
+
+
+def install_hooks(path, client):
+    """Pasang hook prompt. Tidak menyentuh hook lain yang sudah ada."""
+    cmd = hook_command(client)
+    if not cmd:
+        return None
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    data = {}
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            raise SystemExit(f"konfigurasi bukan JSON sah: {p}. Perbaiki atau hapus dulu.")
+    hooks = data.setdefault("hooks", {})
+    event = "BeforeAgent" if client == "gemini" else "UserPromptSubmit"
+    blocks = hooks.setdefault(event, [])
+    if " hook --client " in json.dumps(blocks):
+        return p
+    if client == "gemini":
+        blocks.append({"matcher": "*", "hooks": [
+            {"name": "lontar", "type": "command", "command": cmd}]})
+    else:
+        blocks.append({"hooks": [{"type": "command", "command": cmd}]})
+    backup(p)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return p
+
+
+def remove_hooks(path):
+    p = Path(path)
+    if not p.exists():
+        return False
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    hooks = data.get("hooks") or {}
+    changed = False
+    for event in list(hooks):
+        keep = [e for e in hooks[event] if " hook --client " not in json.dumps(e)]
+        if len(keep) != len(hooks[event]):
+            changed = True
+        if keep:
+            hooks[event] = keep
+        else:
+            del hooks[event]
+    if changed:
+        backup(p)
+        p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return changed
 
 
 def remove_json_client(path):
@@ -354,6 +420,9 @@ def main():
                             ("Gemini CLI", gemini_path())):
             if remove_json_client(path):
                 print(f"{label}: entri {NAME} dilepas")
+        for label, path in (("Claude Code", claude_settings_path()), ("Gemini CLI", gemini_path())):
+            if remove_hooks(path):
+                print(f"{label}: hook prompt dilepas")
         return
 
     if a.opencode:
@@ -374,17 +443,22 @@ def main():
 
     if a.claude_code:
         p = install_json_client(claude_code_path())
+        h = install_hooks(claude_settings_path(), "claude-code")
         print(f"Claude Code disambungkan: {p}")
+        print(f"hook prompt: {h}" if h else "hook dilewati (mode binary)")
         print("Mulai ulang Claude Code. Tool lontar muncul di sesi baru.")
 
     if a.cursor:
         p = install_json_client(cursor_path())
         print(f"Cursor disambungkan: {p}")
+        print("Cursor belum punya hook prompt yang stabil; MCP tools tetap aktif.")
         print("Mulai ulang Cursor.")
 
     if a.gemini:
         p = install_json_client(gemini_path())
+        h = install_hooks(gemini_path(), "gemini")
         print(f"Gemini CLI disambungkan: {p}")
+        print(f"hook prompt: {h}" if h else "hook dilewati (mode binary)")
 
     if a.launcher:
         f = make_launcher()

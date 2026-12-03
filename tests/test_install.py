@@ -22,6 +22,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cfg = Path(d)
         os.environ["CLAUDE_CONFIG"] = str(cfg / "claude.json")
+        os.environ["CLAUDE_SETTINGS"] = str(cfg / "claude-settings.json")
         os.environ["CURSOR_CONFIG"] = str(cfg / "cursor" / "mcp.json")
         os.environ["GEMINI_CONFIG"] = str(cfg / "gemini" / "settings.json")
         r = run(["--check", "--dir", str(cfg)])
@@ -86,6 +87,12 @@ def main():
         data = json.loads(existing.read_text(encoding="utf-8"))
         assert "other" in data["mcpServers"] and data["keep"] == 1, "config lama rusak"
 
+        cs = json.loads(Path(os.environ["CLAUDE_SETTINGS"]).read_text(encoding="utf-8"))
+        assert len(cs["hooks"]["UserPromptSubmit"]) == 1, cs
+        assert "hook --client claude-code" in json.dumps(cs), cs
+        gs = json.loads(Path(os.environ["GEMINI_CONFIG"]).read_text(encoding="utf-8"))
+        assert "BeforeAgent" in gs["hooks"] and "hook --client gemini" in json.dumps(gs), gs
+
         r = run(["--check", "--dir", str(cfg)])
         assert r.returncode == 0 and r.stdout.count("SIAP") >= 3, r.stdout
 
@@ -95,6 +102,9 @@ def main():
             if path.exists():
                 data = json.loads(path.read_text(encoding="utf-8"))
                 assert "lontar" not in (data.get("mcpServers") or {}), path
+        for path in (Path(os.environ["CLAUDE_SETTINGS"]), Path(os.environ["GEMINI_CONFIG"])):
+            if path.exists():
+                assert "hook --client" not in path.read_text(encoding="utf-8"), path
 
         # mode biner: perintah harus memakai biner itu sendiri
         sys.frozen = True

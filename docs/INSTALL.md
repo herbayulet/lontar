@@ -104,8 +104,9 @@ lontar install --cursor          # ~/.cursor/mcp.json
 lontar install --gemini          # ~/.gemini/settings.json
 ```
 
-These clients get the MCP tools only. Context injection and prompt capture are
-OpenCode-only for now, because their hook APIs differ.
+These clients get the MCP tools. Claude Code and Gemini CLI also get the prompt
+hook: one local context injection on the first turn and local prompt capture.
+Cursor has no stable prompt hook yet, so it gets MCP tools only.
 
 ## Zed, Codex, other stdio clients
 

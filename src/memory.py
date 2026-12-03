@@ -17,7 +17,7 @@ usage:
 
 Lokasi basis data: $AGENT_HARNESS_HOME/memory.db, bawaan ~/.agent-harness/memory.db
 """
-import argparse, hashlib, json, os, secrets, socketserver, sqlite3, sys, threading
+import argparse, hashlib, json, os, secrets, socketserver, sqlite3, sys, threading, time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -228,6 +228,50 @@ def begin_text(con, project="", notes=5, chat_lines=6, max_chars=2400):
     return "\n".join(lines)[:max_chars]
 
 
+def hook_prompt(client="unknown"):
+    """Hook generik untuk klien yang mengirim JSON di stdin.
+
+    Claude Code (UserPromptSubmit) dan Gemini CLI (BeforeAgent) memakai kontrak
+    yang sama: {cwd, session_id, prompt}. Prompt disimpan; konteks hanya
+    disuntik sekali per sesi supaya tidak memakan token tiap giliran.
+    """
+    try:
+        data = json.load(sys.stdin) or {}
+    except (json.JSONDecodeError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    cwd = data.get("cwd") or os.getcwd()
+    session = str(data.get("session_id") or data.get("sessionID") or "")
+    prompt = data.get("prompt") or ""
+    con = connect()
+    try:
+        if prompt:
+            capture_prompt(con, prompt, project=cwd, client=client, session=session)
+        text = ""
+        if session and prompt:
+            seen = HOME / "seen"
+            marker = seen / hashlib.sha256(session.encode("utf-8")).hexdigest()[:16]
+            if not marker.exists():
+                seen.mkdir(parents=True, exist_ok=True)
+                cutoff = time.time() - 30 * 86400
+                for old in seen.iterdir():
+                    try:
+                        if old.stat().st_mtime < cutoff:
+                            old.unlink()
+                    except OSError:
+                        pass
+                marker.write_text(now(), encoding="utf-8")
+                text = begin_text(con, cwd, notes=5, chat_lines=4)
+    finally:
+        con.close()
+    if text:
+        event = "BeforeAgent" if client == "gemini" else "UserPromptSubmit"
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": event,
+                                                 "additionalContext": text}},
+                         ensure_ascii=False))
+
+
 def fmt(r):
     tags = f" [{r['tags']}]" if r["tags"] else ""
     vis = "" if r["visibility"] == "private" else " (public)"
@@ -399,7 +443,12 @@ def rpc(msg):
             info = (msg.get("params") or {}).get("clientInfo") or {}
             note_session(connect(), info.get("name", ""), info.get("version", ""), os.getcwd())
             result = {"protocolVersion": MCP_VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "lontar-memory", "version": "0.3.0"}}
+                      "serverInfo": {"name": "lontar-memory", "version": "0.3.0"},
+                      "instructions": (
+                          "Lontar is local project memory. Call session_context once at the start "
+                          "of a session; call recall before rereading files; call remember after a "
+                          "task. A passing check proves a command exited 0, not that the work is "
+                          "correct.")}
         elif method == "tools/list":
             result = {"tools": TOOLS}
         elif method == "tools/call":
@@ -570,6 +619,9 @@ def main():
         proj = con.execute("select count(distinct project) from notes where project != ''").fetchone()[0]
         prompts = con.execute("select count(*) from prompts").fetchone()[0]
         print(f"{n} notes, {pub} public, {proj} projects, {prompts} prompts, database {DB}")
+        return
+    if a.cmd == "hook":
+        hook_prompt(a.client or "unknown")
         return
     if a.cmd == "begin":
         con = connect()

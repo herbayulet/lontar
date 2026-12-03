@@ -25,7 +25,8 @@ instead of guessing.
    ```
 
 Other clients have their own flag after any install path:
-`lontar install --claude-code`, `--cursor`, `--gemini`. They get MCP tools only.
+`lontar install --claude-code`, `--cursor`, `--gemini`. Claude Code and Gemini CLI
+also get a prompt hook; Cursor gets MCP tools only.
 
 Never use `sudo`. Never write outside the user's home directory. The installer
 backs up any client config before editing it.

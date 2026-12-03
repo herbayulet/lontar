@@ -20,7 +20,8 @@ design documents that must be complete, and a training loop that improves a skil
 and proves it with numbers.
 
 Memory is one module here, not the whole product. Everything is served over MCP,
-so Claude Desktop, OpenCode, Cursor, and Zed read the same state. And nothing runs
+so Claude Desktop, Claude Code, OpenCode, Cursor, Gemini CLI, and Zed read the
+same state. And nothing runs
 in the background: no daemon, no watcher, no embedding model, no GPU. One MCP
 process uses about 23 MB idle.
 

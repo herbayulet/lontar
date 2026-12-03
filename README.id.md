@@ -9,7 +9,7 @@
 
 Kebanyakan alat sejenis merekam apa yang kamu ucapkan. Lontar melacak apa proyekmu *sebenarnya*: indeks berkas, daftar tugas yang baru hijau kalau pemeriksa mesin lulus, dokumen perancangan yang wajib lengkap, dan siklus latihan yang memperbaiki skill lalu membuktikannya dengan angka.
 
-Ingatan hanyalah satu modul di sini, bukan seluruh produk. Karena semuanya disajikan lewat MCP, Claude Desktop, OpenCode, Cursor, dan Zed membaca state yang sama.
+Ingatan hanyalah satu modul di sini, bukan seluruh produk. Karena semuanya disajikan lewat MCP, Claude Desktop, Claude Code, OpenCode, Cursor, Gemini CLI, dan Zed membaca state yang sama.
 
 Hanya pustaka bawaan Python. Windows, macOS, Linux. Tanpa cloud, tanpa akun, tanpa kunci API.
 

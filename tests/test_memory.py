@@ -68,6 +68,7 @@ def main():
         out_lines = [json.loads(x) for x in r.stdout.splitlines() if x.strip()]
         assert len(out_lines) == 5, r.stdout + r.stderr
         assert out_lines[0]["result"]["serverInfo"]["name"] == "lontar-memory"
+        assert "session_context" in out_lines[0]["result"].get("instructions", ""), "instruksi MCP hilang"
         assert any(t["name"] == "recall" for t in out_lines[1]["result"]["tools"])
         assert "Flow" in out_lines[2]["result"]["content"][0]["text"]
         ctx = out_lines[3]["result"]["content"][0]["text"]
