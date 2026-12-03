@@ -56,8 +56,8 @@ mesinmu.
 - Brief proyek di sini 623 karakter; indeks yang diringkasnya 21.479 karakter
   dari 83 berkas.
 - Menyimpan prompt satu insert SQLite. Plugin OpenCode memakai satu worker Python
-  per sesi, jadi dua puluh prompt memakai 114 ms CPU, bukan 2.002 ms dari dua
-  puluh proses terpisah.
+  per sesi, jadi dua puluh prompt memakai 114 ms, bukan 2.002 ms dari dua puluh
+  proses terpisah.
 - Hasil `project_search` 160 karakter per berkas.
 - Tidak ada model embedding, dan tidak ada panggilan model untuk menyimpan atau
   mencari catatan.

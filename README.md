@@ -56,8 +56,8 @@ machine.
 - The project brief here is 623 characters; the index it summarizes is 21,479
   characters over 83 files.
 - Storing a prompt is one SQLite insert. The OpenCode plugin keeps one Python
-  worker per session, so twenty prompts cost 114 ms of CPU instead of 2,002 ms
-  from twenty separate processes.
+  worker per session, so twenty prompts take 114 ms instead of 2,002 ms from
+  twenty separate processes.
 - A `project_search` result is 160 characters per file.
 - No embedding model runs, and no model call is made to store or find a note.
 - Both size claims are checked: `python3 src/claims.py --check-budget` and
