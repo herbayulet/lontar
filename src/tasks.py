@@ -103,6 +103,21 @@ def is_stale(t, current):
                 and t["status"] in ("done", "forced"))
 
 
+def trace(proj, t, ok, ev):
+    """Simpan label hasil ke memory.db. Gagal mencatat tidak boleh menggagalkan tugas."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import memory
+        con = memory.connect()
+        memory.record_trace(con, project=str(proj), task_id=t["id"], title=t["title"],
+                            check_cmd=t.get("check", ""), ok=ok, evidence=ev,
+                            agent=t.get("agent", ""), model=t.get("model", ""),
+                            skill=t.get("skill", ""))
+        con.close()
+    except Exception:
+        pass
+
+
 def cmd_add(a):
     path, proj = store(a.project)
     data = load(path)
@@ -111,7 +126,8 @@ def cmd_add(a):
     tid = next_id(data)
     data["tasks"].append({"id": tid, "title": a.title, "check": a.check or "",
                           "manual": bool(a.manual), "status": "todo",
-                          "evidence": "", "note": "", "created_at": now(), "updated_at": now()})
+                          "evidence": "", "note": "", "created_at": now(), "updated_at": now(),
+                          "agent": a.agent, "model": a.model, "skill": a.skill})
     save(path, data)
     print(f"task #{tid} added at {path}")
 
@@ -146,6 +162,7 @@ def cmd_check(a):
         t["updated_at"] = now()
         t["input_hash"] = fp
         t["checked_at"] = now()
+        trace(proj, t, ok, ev)
         if ok and t["status"] == "todo":
             t["status"] = "done"
             print(f"#{t['id']} passed, marked done: {t['title']}")
@@ -176,6 +193,7 @@ def cmd_done(a):
         ok, ev = run_check(t["check"], proj)
         t["evidence"] = ev or ("lulus" if ok else "gagal tanpa keluaran")
         t["updated_at"] = now()
+        trace(proj, t, ok, t["evidence"])
         if not ok:
             save(path, data)
             sys.exit(f"#{t['id']} has not passed, status unchanged: {t['evidence']}")
@@ -230,6 +248,9 @@ def main():
     ap.add_argument("--manual", action="store_true")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--note", default="")
+    ap.add_argument("--agent", default="")
+    ap.add_argument("--model", default="")
+    ap.add_argument("--skill", default="")
     ap.add_argument("--project", default=".")
     a = ap.parse_args()
     if a.cmd == "add" and a.arg and not a.title:

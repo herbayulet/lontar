@@ -61,6 +61,20 @@ CREATE TABLE IF NOT EXISTS prompts (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS prompts_recent ON prompts(project, id DESC);
+CREATE TABLE IF NOT EXISTS traces (
+  id INTEGER PRIMARY KEY,
+  project TEXT NOT NULL DEFAULT '',
+  task_id INTEGER NOT NULL DEFAULT 0,
+  title TEXT NOT NULL DEFAULT '',
+  agent TEXT NOT NULL DEFAULT '',
+  model TEXT NOT NULL DEFAULT '',
+  skill TEXT NOT NULL DEFAULT '',
+  check_cmd TEXT NOT NULL DEFAULT '',
+  ok INTEGER NOT NULL DEFAULT 0,
+  evidence TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS traces_recent ON traces(project, id DESC);
 CREATE TRIGGER IF NOT EXISTS notes_ai AFTER INSERT ON notes BEGIN
   INSERT INTO notes_fts(rowid, title, body, tags) VALUES (new.id, new.title, new.body, new.tags);
 END;
@@ -204,6 +218,19 @@ def last_session(con):
 
 def row_dict(r):
     return {k: r[k] for k in r.keys()}
+
+
+def record_trace(con, project="", task_id=0, title="", check_cmd="", ok=False,
+                 evidence="", agent="", model="", skill="", keep=20000):
+    """Catat satu hasil tugas: label jujur untuk evaluasi dan pelatihan skill."""
+    cur = con.execute(
+        "insert into traces(project,task_id,title,agent,model,skill,check_cmd,ok,evidence,created_at)"
+        " values(?,?,?,?,?,?,?,?,?,?)",
+        (str(project), int(task_id), title[:200], agent[:80], model[:80], skill[:120],
+         check_cmd[:500], 1 if ok else 0, evidence[:500], now()))
+    con.execute("delete from traces where id <= (select max(id) - ? from traces)", (keep,))
+    con.commit()
+    return cur.lastrowid
 
 
 def begin_text(con, project="", notes=5, chat_lines=6, max_chars=2400):
