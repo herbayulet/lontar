@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -23,7 +23,7 @@ const ctx = {
   session: { hook: async (name, fn) => { hooks[name] = fn; } },
 };
 
-const plugin = (await import(join(HERE, "plugin.js"))).default;
+const plugin = (await import(pathToFileURL(join(HERE, "plugin.js")).href)).default;
 assert.equal(plugin.id, "lontar");
 await plugin.setup(ctx);
 
