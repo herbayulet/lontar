@@ -15,30 +15,48 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 CSS = """
-:root { --bg:#0f1115; --card:#171a21; --line:#242a35; --text:#e6e8ee; --dim:#98a0b3;
-        --ok:#5fbf8a; --warn:#e0a15c; --bad:#e07a7a; --acc:#e0a15c; }
+/* Paper by default, ink when the system asks for dark. Palette from docs/BRAND.md;
+   text tones are darkened or lightened per theme so each one clears 4.5:1. */
+:root { color-scheme: light dark;
+        --bg:#f2ede4; --fg:#0f1115; --dim:#5b6376; --line:#d9d1c2;
+        --ok:#2f6f5e; --warn:#8a5a1e; --bad:#a8412f; --copper:#e0a15c;
+        --serif:ui-serif,Georgia,serif; --sans:ui-sans-serif,system-ui,sans-serif;
+        --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f1115; --fg:#f2ede4; --dim:#98a0b3; --line:#2a303c;
+          --ok:#6fbf9f; --warn:#e0a15c; --bad:#e58a7e; }
+}
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui,sans-serif; }
-main { max-width:1000px; margin:0 auto; padding:32px 20px 60px; }
-h1 { font-size:26px; margin:0 0 4px; }
-h2 { font-size:17px; margin:32px 0 10px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
-.sub { color:var(--dim); margin:0 0 24px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
-.card b { display:block; font-size:24px; }
-.card span { color:var(--dim); font-size:13px; }
-table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-th { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
-tr:last-child td { border-bottom:none; }
-.badge { font-size:12px; padding:2px 9px; border-radius:99px; border:1px solid var(--line); }
-.done { color:var(--ok); border-color:var(--ok); }
-.forced { color:var(--warn); border-color:var(--warn); }
-.todo { color:var(--bad); border-color:var(--bad); }
-.ev { color:var(--dim); font-size:13px; }
-.note { margin-bottom:8px; }
-.note small { color:var(--dim); }
-.empty { color:var(--dim); }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 var(--sans); }
+main { max-width:52rem; margin:0 auto; padding:3rem 1.25rem 5rem; }
+header { border-bottom:1px solid var(--copper); padding-bottom:1.5rem; margin-bottom:2.5rem; }
+h1 { font:600 2rem/1.1 var(--serif); margin:0 0 .35rem; letter-spacing:-.01em; }
+.built { color:var(--dim); font:.8125rem var(--mono); margin:0; }
+.verdict { font:600 1.375rem/1.3 var(--serif); margin:1.5rem 0 .25rem; }
+.verdict.ok { color:var(--ok); } .verdict.bad { color:var(--bad); } .verdict.warn { color:var(--warn); }
+.counts { color:var(--dim); margin:0; }
+h2 { font:600 1.125rem/1.3 var(--serif); margin:3rem 0 1rem; }
+section + section { margin-top: 4rem; }
+table { width:100%; border-collapse:collapse; margin:0 0 2rem; }
+caption { text-align:left; font:600 1rem var(--serif); padding:0 0 .5rem; }
+th, td { text-align:left; padding:.6rem .75rem .6rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--dim); font:600 .75rem var(--sans); letter-spacing:.04em; }
+td.id, td.st { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
+.st.passed, .st.done { color:var(--ok); } .st.forced { color:var(--warn); }
+.st.open { color:var(--bad); } .st.manual { color:var(--dim); }
+.ev { color:var(--dim); font:.8125rem/1.5 var(--mono); overflow-wrap:anywhere; }
+.note { padding:.9rem 0; border-bottom:1px solid var(--line); }
+.note h3 { font:600 1rem/1.4 var(--sans); margin:0; }
+.note .meta { color:var(--dim); font:.8125rem var(--mono); margin:.15rem 0 .35rem; }
+.note p { color:var(--dim); margin:0; }
+.empty { color:var(--dim); margin:0; }
+code { font-family:var(--mono); font-size:.9em; }
+@media (max-width: 40rem) {
+  thead { position:absolute; left:-9999px; }
+  tr { display:block; padding:.7rem 0; border-bottom:1px solid var(--line); }
+  td { display:block; padding:.1rem 0; border:0; white-space:normal; }
+  td.id::before { content:"Task "; color:var(--dim); }
+}
 """
 
 
@@ -77,46 +95,63 @@ def load_notes(limit=20):
 def build(project=""):
     projects = load_tasks()
     notes = load_notes()
-    total = sum(len(p["tasks"]) for p in projects)
-    done = sum(1 for p in projects for t in p["tasks"] if t["status"] == "done")
-    forced = sum(1 for p in projects for t in p["tasks"] if t["status"] == "forced")
-    parts = [f"<h1>Lontar</h1>",
-             f'<p class="sub">Local dashboard, built {esc(datetime.now().strftime("%d %b %Y %H:%M"))}</p>',
-             '<div class="grid">'
-             f'<div class="card"><b>{total}</b><span>tasks</span></div>'
-             f'<div class="card"><b>{done}</b><span>clean done</span></div>'
-             f'<div class="card"><b>{forced}</b><span>forced</span></div>'
-             f'<div class="card"><b>{len(notes)}</b><span>recent notes</span></div>'
-             '</div>']
+    tasks = [t for p in projects for t in p["tasks"]]
+    total = len(tasks)
+    done = sum(1 for t in tasks if t["status"] == "done")
+    forced = sum(1 for t in tasks if t["status"] == "forced")
+    open_ = total - done - forced
+    if not total:
+        verdict, tone = "No tasks yet.", "warn"
+    elif open_:
+        verdict, tone = f"Not finished: {open_} still open.", "bad"
+    elif forced:
+        verdict, tone = f"Finished, but {forced} forced.", "warn"
+    else:
+        verdict, tone = f"All {done} checks passed.", "ok"
+    built = datetime.now().strftime("%d %b %Y, %H:%M")
+    parts = [f'<header><h1>Lontar</h1><p class="built">Built {esc(built)}</p>'
+             f'<p class="verdict {tone}">{esc(verdict)}</p>'
+             f'<p class="counts">{done} passed, {forced} forced, {open_} open.</p></header>',
+             '<section><h2>Tasks</h2>']
 
-    parts.append("<h2>Projects and tasks</h2>")
     if not projects:
-        parts.append('<p class="empty">No task lists yet.</p>')
+        parts.append('<p class="empty">No task lists yet. Add one with '
+                     '<code>tasks.py add "title" --check "command"</code>.</p>')
     for p in projects:
-        parts.append(f"<h3>{esc(p['slug'])}</h3>")
         if not p["tasks"]:
-            parts.append('<p class="empty">No tasks yet.</p>')
+            parts.append(f'<p class="empty">{esc(p["slug"])} has no tasks yet.</p>')
             continue
-        parts.append("<table><tr><th>#</th><th>Status</th><th>Title</th><th>Evidence</th></tr>")
+        parts.append(f'<table><caption>{esc(p["slug"])}</caption>'
+                     '<thead><tr><th>#</th><th>Status</th><th>Task</th><th>Evidence</th></tr></thead><tbody>')
         for t in p["tasks"]:
             st = t["status"]
+            if st == "done":
+                label = "done" if t.get("manual") else "passed"
+            elif st == "todo" and t.get("manual"):
+                label = "manual"
+            else:
+                label = "open" if st == "todo" else st
             ev = t.get("evidence") or t.get("note") or ""
-            parts.append(f'<tr><td>{t["id"]}</td><td><span class="badge {esc(st)}">{esc(st)}</span></td>'
+            parts.append(f'<tr><td class="id">{esc(t["id"])}</td>'
+                         f'<td class="st {esc(label)}">{esc(label)}</td>'
                          f'<td>{esc(t["title"])}</td><td class="ev">{esc(ev[:80])}</td></tr>')
-        parts.append("</table>")
+        parts.append("</tbody></table>")
+    parts.append("</section>")
 
-    parts.append("<h2>Recent notes</h2>")
+    parts.append("<section><h2>Recent notes</h2>")
     if not notes:
         parts.append('<p class="empty">No notes yet.</p>')
     for n in notes:
-        vis = "" if n["visibility"] == "private" else " &middot; public"
-        parts.append(f'<div class="card note"><div>{esc(n["title"])}</div>'
-                     f'<small>{esc(n["project"] or "-")} &middot; {esc(n["created_at"][:10])}{vis}</small>'
-                     f'<div class="ev">{esc(n["body"][:180])}</div></div>')
+        vis = "" if n["visibility"] == "private" else " / public"
+        parts.append(f'<article class="note"><h3>{esc(n["title"])}</h3>'
+                     f'<p class="meta">{esc(n["project"] or "no project")} / {esc(n["created_at"][:10])}{vis}</p>'
+                     f'<p>{esc(n["body"][:180])}</p></article>')
+    parts.append("</section>")
 
     return f"""<!doctype html>
-<html lang="id"><meta charset="utf-8">
+<html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Lontar</title>
 <style>{CSS}</style>
 <main>{''.join(parts)}</main>

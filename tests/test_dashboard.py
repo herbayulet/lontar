@@ -25,7 +25,9 @@ def main():
         text = out.read_text(encoding="utf-8")
         assert "Tugas &lt;b&gt;serius&lt;/b&gt;" in text, "judul tugas tidak di-escape"
         assert "<script>alert" not in text, "skrip bocor"
-        assert "clean done" in text and "2</b>" in text, text[:200]
+        assert "Not finished: 1 still open." in text, text[:200]
+        assert "1 passed, 0 forced, 1 open." in text, text[:200]
+        assert 'class="st passed"' in text and 'class="st open"' in text, "status tanpa kata"
         assert "Catatan" in text
 
         # Mode server: cetak URL, halaman diambil lewat HTTP
