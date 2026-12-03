@@ -195,6 +195,19 @@ python3 src/arena.py --skill skill.best.md --tasks tasks.json \
 `arena.py` keluar 0 hanya kalau menang. Belum ada benchmark publik, jadi repo ini
 tidak mengklaim mengalahkan optimizer lain.
 
+## Benchmark
+
+Belum ada benchmark publik, dan tidak ada klaim bahwa Lontar mengalahkan alat
+lain. Runner-nya sudah ada supaya klaim bisa diuji nanti:
+
+```bash
+python3 benchmarks/run.py --tasks benchmarks/example/tasks.json \
+  --cmd 'python3 agent.py' --label baseline --out runs/bench --repeats 3
+```
+
+Hasilnya mencatat pass rate, token, dan waktu per run, termasuk kegagalan. Aturan
+run yang adil, dan arti "independen": [benchmarks/README.md](benchmarks/README.md).
+
 ## Dokumen perancangan
 
 ```bash

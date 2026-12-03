@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": { "lontar": "bin/lontar.js" },
-  "files": ["bin", "src", "integrations", "docs", "assets", "README.md", "LICENSE"],
+  "files": ["bin", "src", "integrations", "docs", "assets", "benchmarks", "README.md", "LICENSE"],
   "engines": { "node": ">=16" },
   "repository": { "type": "git", "url": "git+https://github.com/herbayulet/lontar.git" },
   "homepage": "https://github.com/herbayulet/lontar",
