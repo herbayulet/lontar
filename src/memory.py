@@ -17,7 +17,7 @@ usage:
 
 Lokasi basis data: $AGENT_HARNESS_HOME/memory.db, bawaan ~/.agent-harness/memory.db
 """
-import argparse, hashlib, json, os, re, secrets, socketserver, sqlite3, sys, threading, time
+import argparse, hashlib, json, os, re, secrets, shutil, socketserver, sqlite3, sys, threading, time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +25,7 @@ from pathlib import Path
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 DB = HOME / "memory.db"
 MCP_VERSION = "2025-06-18"
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS notes (
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS prompts (
   project TEXT NOT NULL DEFAULT '',
   body TEXT NOT NULL,
   content_hash TEXT NOT NULL DEFAULT '',
+  redacted INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS prompts_recent ON prompts(project, id DESC);
@@ -92,7 +94,37 @@ def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _migrate(con, path, existed):
+    """Naikkan skema satu langkah sekaligus, dengan cadangan sebelum menulis."""
+    current = con.execute("PRAGMA user_version").fetchone()[0]
+    if current >= SCHEMA_VERSION:
+        return None
+    backup = None
+    if existed:
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = path.with_name(f"{path.name}.bak-{stamp}")
+        shutil.copy2(path, backup)
+        try:
+            os.chmod(backup, 0o600)
+        except OSError:
+            pass
+    try:
+        if current < 2:
+            cols = {r[1] for r in con.execute("PRAGMA table_info(prompts)")}
+            if "redacted" not in cols:
+                con.execute("ALTER TABLE prompts ADD COLUMN redacted INTEGER NOT NULL DEFAULT 0")
+        con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        con.commit()
+    except Exception:
+        con.close()
+        if backup:
+            shutil.copy2(backup, path)
+        raise
+    return backup
+
+
 def connect(path=DB):
+    existed = path.exists() and path.stat().st_size > 0
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     # Database berisi catatan dan prompt: jangan biarkan terbaca user lain.
@@ -112,6 +144,7 @@ def connect(path=DB):
         pass
     con.execute("PRAGMA synchronous=NORMAL")
     con.executescript(SCHEMA)
+    _migrate(con, path, existed)
     return con
 
 
@@ -135,17 +168,19 @@ def capture_prompt(con, body, project="", client="", session="", keep=5000):
     Duplikat berurutan dilewati. Baris lama dipangkas supaya database tidak
     tumbuh tanpa batas. Panjang disimpan maksimal 2000 karakter.
     """
-    body = (body or "").strip()
-    if not body or os.environ.get("LONTAR_CAPTURE") == "0":
+    raw = (body or "").strip()
+    if not raw or os.environ.get("LONTAR_CAPTURE") == "0":
         return None
-    body = redact(body)[:2000]
+    clean = redact(raw)
+    redacted = 1 if clean != raw else 0
+    body = clean[:2000]
     h = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
     last = con.execute("select content_hash from prompts order by id desc limit 1").fetchone()
     if last and last["content_hash"] == h:
         return None
-    cur = con.execute("insert into prompts(session,client,project,body,content_hash,created_at)"
-                      " values(?,?,?,?,?,?)",
-                      (session, client, project, body, h, now()))
+    cur = con.execute("insert into prompts(session,client,project,body,content_hash,redacted,created_at)"
+                      " values(?,?,?,?,?,?,?)",
+                      (session, client, project, body, h, redacted, now()))
     con.execute("delete from prompts where id <= (select max(id) - ? from prompts)", (keep,))
     con.commit()
     return cur.lastrowid

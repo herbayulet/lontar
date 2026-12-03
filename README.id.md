@@ -236,6 +236,7 @@ menyebut nama tool.
 - MCP hanya membaca folder yang kamu daftarkan lewat `project.py allow`. Symlink dilewati.
 - Pengindeks melewati `.env`, kunci privat, `node_modules`, hasil build, dan folder konfigurasi agent.
 - Prompt dan bukti disensor untuk rahasia umum sebelum disimpan. Sensor ini usaha terbaik; matikan capture dengan `LONTAR_CAPTURE=0`.
+- Naik versi skema menyalin `memory.db` ke berkas `.bak-` bertanggal sebelum mengubah apa pun.
 - Jangan commit `memory.db`.
 
 ## Batas

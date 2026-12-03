@@ -26,6 +26,7 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
 | Tasks | `test_tasks.py` | check fails, done refused, forced visible, report exit codes, stale evidence after files change |
 | Traces | `test_traces.py` | check writes pass/fail labels, filter, stats, JSONL export |
 | Promotion gate | `test_optimize.py` | candidate from an external optimizer is accepted only on validation gain; rejected run exits non-zero |
+| Migration | `test_migration.py` | old database gets the new column, one backup is made, fresh database starts at the current version |
 | Others | arena, coach, blueprint, dashboard, demo, news, transcripts | module behaviour without network or model |
 
 ## Measured by hand
@@ -49,8 +50,8 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
   exhaustive; turn it off with `LONTAR_CAPTURE=0` if that is not enough.
 - The HTTP MCP server has no rate limit or TLS. It binds to 127.0.0.1 and needs
   the bearer token from `~/.agent-harness/http_token`.
-- No schema migration test beyond additive tables. Back up `memory.db` before
-  upgrading across minor versions.
+- Only forward, additive migrations are tested. There is no downgrade path; keep
+  the automatic `.bak-*` file until you are sure the new version is fine.
 - No independent benchmark of coach/arena yet. No claim is made that it beats
   another tool. Traces and the `optimize.py` gate exist, but no public benchmark
   and no fine-tuning pipeline are built.
