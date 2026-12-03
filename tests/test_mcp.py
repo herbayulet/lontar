@@ -51,6 +51,16 @@ def main():
         assert "result" in bad and bad["result"]["isError"] is True, bad
         assert "tool error" in bad["result"]["content"][0]["text"], bad
 
+        # Setiap panggilan tool menutup koneksinya. Tanpa ini server stdio
+        # menumpuk handle dan mengunci memory.db di Windows.
+        if Path("/proc/self/fd").exists():
+            before = len(os.listdir("/proc/self/fd"))
+            for _ in range(30):
+                m.rpc({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                       "params": {"name": "memory_status", "arguments": {}}})
+            after = len(os.listdir("/proc/self/fd"))
+            assert after <= before + 2, (before, after)
+
         # Versi server tidak boleh melenceng dari paket npm.
         pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         assert pkg["version"] == m.SERVER_VERSION, (pkg["version"], m.SERVER_VERSION)

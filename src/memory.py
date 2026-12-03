@@ -477,8 +477,17 @@ ALIASES = {
 
 
 def mcp_call(name, args):
-    name = ALIASES.get(name, name)
     con = connect()
+    try:
+        return _mcp_call(con, name, args)
+    finally:
+        # Satu koneksi per panggilan; tanpa ini server stdio menumpuk handle
+        # dan mengunci database di Windows.
+        con.close()
+
+
+def _mcp_call(con, name, args):
+    name = ALIASES.get(name, name)
     if name == "remember":
         nid = put(con, args.get("body", ""), title=args.get("title", ""), project=args.get("project", ""),
                   tags=args.get("tags", ""), kind=args.get("kind", "note"),
@@ -556,7 +565,11 @@ def rpc(msg):
         if method == "initialize":
             params = msg.get("params") or {}
             info = params.get("clientInfo") or {}
-            note_session(connect(), info.get("name", ""), info.get("version", ""), os.getcwd())
+            con = connect()
+            try:
+                note_session(con, info.get("name", ""), info.get("version", ""), os.getcwd())
+            finally:
+                con.close()
             asked = params.get("protocolVersion")
             result = {"protocolVersion": asked if asked in SUPPORTED_PROTOCOLS else MCP_VERSION,
                       "capabilities": {"tools": {}},
@@ -572,7 +585,11 @@ def rpc(msg):
             result = {"tools": TOOLS}
         elif method == "tools/call":
             p = msg.get("params") or {}
-            touch_session(connect(), p.get("name", ""))
+            con = connect()
+            try:
+                touch_session(con, p.get("name", ""))
+            finally:
+                con.close()
             try:
                 result = mcp_call(p.get("name", ""), p.get("arguments") or {})
             except Exception as e:
