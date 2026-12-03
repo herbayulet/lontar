@@ -238,6 +238,7 @@ def cmd_report(a):
     done = sum(1 for t in rows if t["status"] == "done")
     forced = sum(1 for t in rows if t["status"] == "forced")
     print(f"\n{done} clean, {forced} forced, {len(rows) - done - forced} open, {len(stale)} stale")
+    print("a pass means the command exited 0 for the current files, not that the work is good")
     if done != len(rows) or stale:
         sys.exit(1)
 
