@@ -60,6 +60,18 @@ label, you get a tool that sounds smarter, not one that is measured.
 4. Keep a held-out set the optimizer never sees.
 5. Promote only when validation improves; keep the old skill for rollback.
 
+`src/optimize.py` is that gate. The optimizer reads a JSON payload on stdin and
+prints a candidate skill:
+
+```bash
+python3 src/optimize.py --skill skill.md --tasks bench.json \
+  --cmd "python3 agent.py" --optimizer-cmd "python3 gepa_wrap.py" \
+  --out runs/gepa --min-gain 0.05
+```
+
+Exit code 0 means the candidate was promoted. A rejected candidate stays in the
+output folder, with `result.json` showing both scores.
+
 ## Warnings
 
 - **Supply chain**: these are large third-party codebases. Pin versions, review

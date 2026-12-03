@@ -15,6 +15,7 @@ usage:
   python lontar.py demo
   python lontar.py recall --project .
   python lontar.py traces stats
+  python lontar.py optimize --help
   python lontar.py local            # saran model sesuai spek mesin
   python lontar.py setup            # siapkan Ollama
 
@@ -25,13 +26,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import arena, blueprint, coach, dashboard, demo, install, local, memory, news, project, setup, tasks, traces, transcripts
+import arena, blueprint, coach, dashboard, demo, install, local, memory, news, optimize, project, setup, tasks, traces, transcripts
 
 COMMANDS = {
     "serve": memory, "install": install, "dashboard": dashboard,
     "project": project, "tasks": tasks, "coach": coach, "arena": arena,
     "blueprint": blueprint, "news": news, "demo": demo, "recall": transcripts,
-    "local": local, "setup": setup, "traces": traces,
+    "local": local, "setup": setup, "traces": traces, "optimize": optimize,
 }
 
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/wordmark.svg" alt="Lontar: work that proves itself" width="560">
+  <img src="assets/wordmark.svg" alt="Lontar: kerja yang membuktikan dirinya" width="560">
 </p>
 
 <p align="center">
@@ -11,54 +11,82 @@
 
 <p align="center"><a href="README.md">English</a></p>
 
-Lontar adalah catatan proyek di komputermu yang dipakai bersama oleh asisten AI.
-Ia menyimpan catatan, mengindeks berkas, melacak tugas, dan menjalankan
-pemeriksaan yang menentukan sebuah tugas sudah selesai atau belum. Semuanya
-tersimpan dalam satu berkas SQLite di disk kamu.
+Asistenmu lupa isi proyek setiap kali sesi baru. Ia bilang tugas selesai padahal
+belum. Keputusan minggu lalu tenggelam di riwayat obrolan.
 
-Claude Desktop, Claude Code, OpenCode, Cursor, Gemini CLI, dan Zed tersambung
-lewat MCP dan membaca keadaan yang sama. Lontar hanya memakai pustaka bawaan
-Python. Tidak perlu akun, kunci API, daemon, model embedding, atau GPU. Satu
-proses MCP memakai sekitar 23 MB saat diam. Jalan di Windows, macOS, dan Linux.
+Lontar menyimpan satu catatan lokal yang dipakai semua asistenmu: catatan,
+ringkasan proyek, tugas yang terikat ke perintah nyata, dan hasil perintah itu.
+Semuanya di disk kamu, dalam satu berkas SQLite. Tanpa akun, tanpa daemon, tanpa
+model, tanpa GPU. Satu proses MCP memakai sekitar 23 MB saat diam.
+
+Lontar tidak membuat model lebih pintar. Lontar membuat pekerjaan bisa diperiksa.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo: tugas gagal, pemeriksa jalan, tugas jadi hijau, satu catatan disimpan dan ditemukan" width="900">
+  <img src="assets/demo.gif" alt="Tugas gagal, pemeriksa jalan, tugas jadi hijau, satu catatan disimpan dan ditemukan" width="900">
 </p>
 
-Alat ingatan obrolan menyimpan apa yang pernah dibicarakan. Lontar juga
-menyimpan posisi proyek: tugas mana yang lulus pemeriksaan, dokumen mana yang
-masih punya bagian kosong, dan apakah skill hasil tulis ulang skornya lebih baik
-dari yang lama.
-
-## Isinya
+## Yang kamu dapat
 
 | Bagian | Fungsinya |
 |---|---|
-| Ingatan bersama | Catatan dalam satu berkas SQLite, dicari dengan FTS5, dilayani ke semua klien MCP |
-| Indeks proyek | Ringkasan beberapa ratus kata tentang repo, jadi asisten tidak perlu membaca 50 berkas |
-| Daftar tugas | Tugas jadi `done` kalau pemeriksanya keluar dengan kode 0. `--force` boleh dipakai dan dicatat |
-| Dokumen perancangan | Empat belas dokumen. `check` gagal selama ada bagian wajib yang kosong |
-| Latihan skill | Menulis ulang skill dari kegagalan yang terukur, dan menyimpannya hanya kalau skor validasi naik |
-| Arena | Membandingkan skill dengan versi aslinya, atau dengan alat lain, lewat skor. Keluar 0 hanya kalau menang |
-| Dasbor | Satu halaman berisi tugas dan catatan terbaru |
-| Ringkasan mingguan | Rangkuman berita dari RSS resmi |
+| Ingatan bersama | Catatan di satu SQLite, dicari dengan FTS5, dibaca semua klien MCP |
+| Indeks proyek | Ringkasan pendek repo, jadi asisten tidak membaca 50 berkas dulu |
+| Daftar tugas | Tugas jadi `done` kalau pemeriksanya keluar 0. `--force` dicatat, tidak disembunyikan |
+| Bukti basi | Hasil lulus ditandai stale saat berkas berubah, dan `report` gagal sampai dijalankan ulang |
+| Jejak kegagalan | Setiap check meninggalkan label lulus/gagal beserta agent, model, dan skill |
+| Latihan skill | Skill hasil tulis ulang hanya disimpan kalau skornya naik di tugas yang tidak dipakai menulisnya |
+| Gerbang ML | GEPA, DSPy, atau optimizer apa pun boleh mengusulkan; Lontar yang memutuskan |
+| Dokumen perancangan | 5, 10, atau 14 dokumen dengan bagian wajib. Bagian kosong menggagalkan check |
+| Dasbor | Satu halaman lokal berisi tugas dan semua catatan, bisa dicari |
+| Jangkauan klien | Claude Desktop, Claude Code, OpenCode, Cursor, Gemini CLI, Zed |
 
-## Mulai cepat
+## Bedanya dengan alat ingatan obrolan
 
-macOS atau Linux, dengan Python 3.10+:
+Alat ingatan obrolan menyimpan apa yang pernah dibicarakan. Lontar menyimpan
+posisi proyek: tugas mana yang lulus, dokumen mana yang belum lengkap, apakah
+skill baru benar-benar lebih baik. Itu penting saat pekerjaan harus diserahkan
+ke agent lain, atau saat kamu perlu bukti bahwa pekerjaan sudah selesai.
+
+| | Ingatan obrolan | Lontar |
+|---|---|---|
+| Yang disimpan | prompt dan ringkasan | keadaan proyek, tugas, pemeriksa, skill |
+| Kapan ditulis | setiap giliran, diringkas | prompt dengan rahasia umum disensor, plus satu catatan saat tugas selesai |
+| Bukti | tidak ada | kode keluar, skor, `arena.json` |
+| Jangkauan | satu aplikasi | semua klien MCP |
+| "Selesai" | kata model | perintah keluar 0 |
+
+Kalau kamu hanya butuh catatan percakapan, alat yang lebih kecil cukup. Lontar
+untuk pekerjaan yang harus selesai.
+
+## Pemasangan
+
+macOS atau Linux, Python 3.10+:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
 ```
 
-Windows, PowerShell dengan Python 3.10+:
+Windows, PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
 ```
 
-Tanpa Python, unduh binary dari [Releases](https://github.com/herbayulet/lontar/releases):
-`lontar-windows.exe`, `lontar-macos`, atau `lontar-linux`.
+Tanpa Python? Unduh `lontar-windows.exe`, `lontar-macos`, atau `lontar-linux`
+dari [Releases](https://github.com/herbayulet/lontar/releases).
+
+Lalu sambungkan klien:
+
+```bash
+lontar install --opencode      # OpenCode, dengan hook prompt
+lontar install --claude        # Claude Desktop
+lontar install --claude-code   # Claude Code, dengan hook prompt
+lontar install --cursor
+lontar install --gemini
+```
+
+Tiap perintah mencadangkan konfigurasi klien lebih dulu. Mulai ulang klien
+setelahnya. Rincian dan masalah umum ada di [docs/INSTALL.md](docs/INSTALL.md).
 
 Dari source:
 
@@ -71,44 +99,24 @@ python3 src/project.py brief --project .
 python3 src/demo.py --fast
 ```
 
-Di Windows pakai `python`, bukan `python3`. Paket npm sudah disiapkan tapi belum
-terbit, jadi pakai salah satu jalur di atas.
+Di Windows pakai `python`, bukan `python3`. Paket npm sudah disiapkan tetapi
+belum terbit.
 
-Untuk melihat dasbor di browser:
+## Melihat isinya
 
 ```bash
 python3 src/dashboard.py --serve
 ```
 
 Perintah ini mencetak `http://127.0.0.1:8766/`, membuka browser, dan membuat
-ulang halamannya setiap kali dibuka. Tampilannya mengikuti pengaturan terang
-atau gelap di sistemmu. Untuk berkas statis, pakai `--out dashboard.html`.
-
-Semua jalur pemasangan, cara menghapus, dan perbaikan untuk galat umum ada di
-[docs/INSTALL.md](docs/INSTALL.md).
-
-## Dibandingkan alat ingatan obrolan
-
-| | Alat ingatan obrolan | Lontar |
-|---|---|---|
-| Yang disimpan | prompt dan ringkasan | keadaan proyek, tugas, pemeriksa, skill |
-| Kapan ditulis | setiap giliran, diringkas | prompt apa adanya, ditambah satu catatan pendek saat tugas selesai |
-| Bukti | tidak ada | kode keluar, skor, `arena.json` |
-| Bisa dipakai di | satu aplikasi | semua klien MCP |
-| Tugas yang belum selesai | tidak diperiksa | `report` keluar non-nol sampai semua tugas lulus |
-
-Kalau kamu cuma butuh catatan percakapan, alat yang lebih kecil sudah cukup.
-Lontar untuk pekerjaan yang harus selesai dan bisa diperiksa.
-
-<p align="center">
-  <img src="assets/architecture.svg" alt="Asisten berbicara ke Lontar lewat MCP; Lontar menyimpan ingatan, indeks proyek, tugas, dan dokumen dalam satu berkas SQLite" width="880">
-</p>
+ulang halaman setiap kali dibuka. Semua catatan tampil penuh, dengan kotak
+pencarian. Untuk berkas statis, pakai `--out dashboard.html`.
 
 ## Daftar tugas
 
-Kasih agen lima tugas, dan ia bisa saja menyelesaikan yang paling gampang lalu
-bilang semuanya beres. Daftar tugas mengikat tiap tugas ke sebuah perintah, jadi
-statusnya datang dari kode keluar, bukan dari omongan agen.
+Kasih agen lima tugas, dan ia bisa menyelesaikan yang paling gampang lalu bilang
+semuanya beres. Daftar tugas mengikat tiap tugas ke perintah, jadi statusnya
+datang dari kode keluar.
 
 ```bash
 python3 src/tasks.py add "Laporan klien siap" --check "test -f laporan.pdf"
@@ -118,48 +126,74 @@ python3 src/tasks.py report
 ```
 
 - `check` menjalankan tiap perintah di folder proyek. Kode keluar 0 berarti lulus.
-- `done` tidak mengubah status kalau pemeriksanya gagal.
-- `--force` menandai tugas `forced`, jadi jalan pintasnya terlihat di laporan.
-- `report` keluar non-nol selama masih ada tugas yang belum selesai.
+- `done` menolak mengubah status kalau pemeriksa gagal.
+- `--force` menandai tugas `forced`, dan laporan menampilkannya.
+- `report` keluar non-nol selama ada tugas belum selesai atau buktinya stale.
 - Tugas `--manual` tidak bisa diperiksa mesin. Kamu menutupnya sendiri.
 
-Pemeriksaan yang lulus hanya membuktikan sebuah perintah keluar dengan kode 0 di
-berkas yang sekarang. Itu tidak membuktikan pekerjaannya benar.
+Lulus berarti sebuah perintah keluar 0 untuk berkas saat itu. Itu bukan bukti
+pekerjaannya bagus. Setiap lulus menyimpan sidik jari proyek, jadi saat berkas
+berubah hasilnya menjadi `stale` dan laporan gagal sampai `check` dijalankan lagi.
 
-## Latihan skill
+## Jejak kegagalan
+
+Setiap check mesin menulis satu baris: proyek, tugas, agent, model, skill,
+perintah, lulus atau gagal, bukti. Tidak ada model yang menilai.
+
+```bash
+python3 src/traces.py stats
+python3 src/traces.py list --only fail
+python3 src/traces.py export --out dataset.jsonl
+```
+
+Isi kolomnya saat menambah tugas:
+
+```bash
+python3 src/tasks.py add "Eval 01" --check "python3 eval/run.py --only 01" \
+  --agent producer --model qwen3:8b --skill playbook
+```
+
+Rahasia di perintah dan bukti disensor sebelum disimpan. Jejak ini label, bukan
+dataset latih untuk model obrolan.
+
+## Latihan skill dan ML
 
 <p align="center">
-  <img src="assets/coach.svg" alt="Siklus latihan skill: jalankan tugas, kumpulkan kegagalan, tulis beberapa kandidat, gerbang validasi, terima atau tolak, hasilkan skill.card.md" width="900">
+  <img src="assets/coach.svg" alt="Siklus latihan skill: jalankan tugas, kumpulkan kegagalan, tulis kandidat, gerbang validasi, terima atau tolak, hasilkan skill.card.md" width="900">
 </p>
 
 ```bash
 python3 src/coach.py --skill skill.md --tasks tasks.json --out runs/hari-ini --candidates 2
 ```
 
-1. Jalankan tugas latih dengan skill yang sekarang.
-2. Minta model menulis beberapa versi baru berdasarkan kegagalannya.
-3. Beri skor tiap kandidat di tugas latih dan di tugas validasi yang terpisah.
-4. Simpan kandidat hanya kalau skor validasinya naik, atau sama tapi tokennya lebih sedikit.
+1. Jalankan tugas latih dengan skill sekarang.
+2. Minta model menulis beberapa versi baru dari kegagalannya.
+3. Beri skor tiap kandidat di tugas latih dan di tugas validasi terpisah.
+4. Simpan kandidat hanya kalau validasi naik, atau sama dengan token lebih sedikit.
 5. Tulis `skill.best.md` dan `skill.card.md`.
 
-Kartunya memuat skor:
-
-```
-| Tugas latih            | 8 |
-| Tugas validasi         | 3 |
-| Kandidat diterima      | 2 |
-| Skor latih akhir       | 0.88 |
-| Skor validasi akhir    | 0.67 |
-```
-
-Untuk membandingkan hasilnya dengan skill asli dan, kalau ada, alat lain:
+Optimizer eksternal boleh mengambil langkah 2. Gerbangnya tetap di Lontar:
 
 ```bash
-python3 src/arena.py --skill skill.md --tasks tasks.json --out runs/arena --opponent-cmd "alat-lawan"
+python3 src/optimize.py --skill skill.md --tasks tasks.json \
+  --cmd "python3 agent.py" --optimizer-cmd "python3 gepa_wrap.py" \
+  --out runs/gepa --min-gain 0.05
 ```
 
-`arena.py` keluar 0 hanya kalau skill hasil latihan mengalahkan skill asli
-minimal sebesar `--min-gain` dan tidak kalah dari lawan.
+Optimizer membaca JSON dari stdin dan mencetak kandidat skill. GEPA, DSPy, atau
+skrip shell semuanya bisa. `optimize.py` keluar 0 hanya kalau validasi naik
+minimal `--min-gain`; kandidat yang ditolak tetap disimpan untuk ditinjau. Lontar
+tidak mengimpor pustaka ML dan tidak melatih bobot.
+
+Bandingkan hasilnya dengan skill asli atau alat lain:
+
+```bash
+python3 src/arena.py --skill skill.best.md --tasks tasks.json \
+  --out runs/arena --opponent-cmd "alat-lain"
+```
+
+`arena.py` keluar 0 hanya kalau menang. Belum ada benchmark publik, jadi repo ini
+tidak mengklaim mengalahkan optimizer lain.
 
 ## Dokumen perancangan
 
@@ -170,100 +204,64 @@ python3 src/blueprint.py check --dir docs/blueprint
 
 Profil: `light` (5 dokumen), `standard` (10), `full` (14, bawaan). `new` mencatat
 profil yang dipilih, jadi `check` hanya memeriksa dokumen yang kamu pilih. Proyek
-kecil tidak perlu memaksakan empat belas dokumen.
+kecil tidak perlu empat belas dokumen.
 
-| Berkas | Kepanjangan | Menjawab apa |
+Set lengkapnya dari BRD sampai DRP. Setiap bagian wajib diperiksa; bagian kosong
+menggagalkan perintah.
+
+## Klien
+
+| Klien | Tool MCP | Hook prompt |
 |---|---|---|
-| `BRD.md` | Business Requirements Document | Kenapa proyek ini ada, untuk siapa, dan apa arti berhasil |
-| `PRD.md` | Product Requirements Document | Apa yang dibangun, untuk pengguna mana, dengan metrik apa |
-| `SRS.md` | Software Requirements Specification | Kebutuhan fungsional dan nonfungsional yang bisa diuji |
-| `SAD.md` | Software Architecture Document | Keputusan arsitektur, komponen, keamanan, risiko |
-| `HLD.md` | High Level Design | Gambaran besar, alur data, deployment, observabilitas |
-| `LLD.md` | Low Level Design | Modul, fungsi, algoritma, penanganan galat |
-| `DDD.md` | Domain Driven Design | Bahasa bersama, entitas, agregat, batas domain |
-| `API.md` | API Specification | Endpoint, autentikasi, skema permintaan dan respons, galat |
-| `UIUX.md` | UI dan UX Specification | Alur, wireframe, tipografi, warna, aksesibilitas |
-| `TDD.md` | Test Design Document | Strategi unit, integrasi, end to end, dan kriteria keluar |
-| `TESTPLAN.md` | Test Plan | Matriks kasus, data, perangkat, jadwal, peran, pelaporan |
-| `DEVPLAN.md` | Development Plan | Tonggak, urutan, estimasi, definisi selesai |
-| `RUNBOOK.md` | Operations Runbook | Deploy, rollback, pemantauan, alarm, insiden umum |
-| `DRP.md` | Disaster Recovery Plan | RTO dan RPO, backup, uji pemulihan, komunikasi |
+| OpenCode | ya | ya |
+| Claude Code | ya | ya |
+| Gemini CLI | ya | ya |
+| Claude Desktop | ya | tidak |
+| Cursor | ya | tidak |
+| Zed, Codex | ya, entri manual | tidak |
+| Claude web, ChatGPT web, Gemini web | tidak ada akses lokal | tidak |
 
-Setiap bagian wajib diperiksa. Satu bagian kosong membuat pemeriksaan gagal.
+"Hook prompt" berarti prompt pertama di sesi mendapat konteks lokal singkat, dan
+prompt disimpan lokal dengan rahasia umum disensor. Klien tanpa hook tetap
+memakai instruksi MCP dan memanggil tool konteks saat kamu bertanya soal
+pekerjaan sebelumnya.
 
-## Perintah lain
-
-| Perintah | Fungsinya |
-|---|---|
-| `memory.py` | Catatan, pencarian FTS5, MCP lewat stdio dan HTTP dengan token |
-| `project.py` | Indeks folder berisi simbol, judul, dan ringkasan. `allow` mengatur akses MCP |
-| `dashboard.py` | Tugas dan catatan terbaru dalam satu halaman. `--serve` memberi URL lokal |
-| `news.py` | Ringkasan RSS mingguan, tanpa duplikat, enam berita per sumber |
-| `local.py`, `setup.py` | Baca RAM dan VRAM, sarankan model Ollama yang muat |
-| `install.py` | Tulis konfigurasi Claude Desktop, dengan cadangan dan tanpa hak admin |
-
-## Model lokal
-
-<p align="center">
-  <img src="assets/brain.svg" alt="Model dense menyalakan semua bobot; MoE memuat semua bobot tetapi hanya mengaktifkan sebagian per token" width="900">
-</p>
-
-`python3 src/local.py` membaca RAM dan VRAM, lalu mencetak kelas ukuran model dan
-perintah Ollama. Laptop 16 GB tanpa GPU khusus dapat model 4B sampai 8B pada Q4,
-bukan model dengan satu triliun parameter.
-
-Parameter adalah satu angka hasil belajar, disebut bobot. Model dense memakai
-semua bobot untuk setiap token. Model mixture of experts memuat semua bobot tapi
-hanya melewatkan tiap token ke beberapa ahli, jadi hemat komputasi dan tidak
-hemat memori. Parameter yang lebih banyak belum tentu membuat model lebih baik.
-Data latih dan arsitektur juga berpengaruh.
-
-## Asisten mana yang bisa membaca folder lokal
-
-| Asisten | Folder lokal | Caranya |
-|---|---|---|
-| Claude Desktop | ya | `python src/install.py --claude`, lalu restart |
-| Claude Code, Cursor, Gemini CLI | ya | `lontar install --claude-code`, `--cursor`, `--gemini` |
-| OpenCode | ya | tambahkan entri MCP |
-| Zed | ya | perintah stdio yang sama |
-| Claude web, ChatGPT web, Gemini app | tidak | unggah hasil ekspor |
-| ChatGPT desktop | hanya dari jarak jauh | terowongan HTTPS dan paket berbayar |
-
-`python src/memory.py serve --http` mencetak URL dan token. Layanan ini hanya
-mengikat `127.0.0.1` dan menolak permintaan tanpa header `Authorization: Bearer`.
-
-## Kesadaran sesi
-
-Tanya "kamu ingat keputusan kita sebelumnya?" dan asisten mencarinya sendiri,
-tanpa kamu menyebut nama tool. `session_context` mengembalikan klien yang
-tersambung, folder, catatan terakhir, dan transkrip lokal terakhir yang bisa
-dibaca. Ia tidak bisa membaca riwayat obrolan di dalam Claude Desktop, ChatGPT,
-atau Gemini, karena aplikasi itu tidak menyediakan API resmi. Lihat
-[docs/SESSIONS.md](docs/SESSIONS.md).
+Tanya biasa saja: "kamu ingat keputusan kita sebelumnya?" Kamu tidak perlu
+menyebut nama tool.
 
 ## Privasi
 
-- Semuanya tersimpan di SQLite dan berkas lokal. Tidak ada telemetri.
-- Catatan bersifat privat kecuali kamu tandai `public`.
-- MCP hanya bisa membaca folder yang kamu daftarkan lewat `project.py allow`.
-- Pengindeks melewati berkas `.env`, kunci privat, `node_modules`, dan hasil build.
+- Semua di SQLite dan berkas lokal. Tidak ada telemetri.
+- Catatan privat kecuali kamu tandai `public`.
+- MCP hanya membaca folder yang kamu daftarkan lewat `project.py allow`. Symlink dilewati.
+- Pengindeks melewati `.env`, kunci privat, `node_modules`, hasil build, dan folder konfigurasi agent.
+- Prompt dan bukti disensor untuk rahasia umum sebelum disimpan. Sensor ini usaha terbaik; matikan capture dengan `LONTAR_CAPTURE=0`.
 - Jangan commit `memory.db`.
+
+## Batas
+
+- Lulus check adalah bukti, bukan jaminan kualitas.
+- Sidik jari memakai path, ukuran, dan mtime. Perubahan yang mempertahankan keduanya bisa lolos.
+- Prompt injection lewat teks repo belum tuntas.
+- Installer Windows dan macOS diuji di CI, belum di mesin fisik.
+- Coach dan arena belum punya benchmark independen.
 
 ## Tes
 
 ```bash
 for t in tests/test_*.py; do python3 "$t" || break; done
+node integrations/opencode/plugin.test.mjs
 ```
 
-Rangkaian tes yang sama berjalan di Linux, macOS, dan Windows lewat CI.
+Rangkaian yang sama berjalan di Linux, macOS, dan Windows, Python 3.10 dan 3.12.
+Apa yang diuji, diukur, dan masih terbuka: [docs/QA.md](docs/QA.md).
 
 ## Status
 
-Tahap awal. Ingatan, indeks proyek, tugas, dasbor, latihan skill, arena,
-blueprint, dan berita sudah jalan dan diuji. Arena belum pernah dijalankan
-melawan alat optimasi skill lain, jadi repo ini tidak membuat klaim perbandingan.
-
-Apa yang sudah diuji, diukur, dan masih terbuka: [docs/QA.md](docs/QA.md).
+Tahap awal. Ingatan, indeks proyek, tugas, traces, dasbor, coach, arena,
+blueprint, dan berita sudah jalan dan diuji. Arena belum dijalankan melawan
+optimizer skill lain, jadi tidak ada klaim perbandingan. Pakai ini kalau kamu
+ingin pekerjaan AI-mu diperiksa, bukan sebagai platform yang sudah selesai.
 
 ## Lisensi
 
