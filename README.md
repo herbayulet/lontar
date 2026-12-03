@@ -247,8 +247,9 @@ tools.
 - MCP reads only folders you added with `project.py allow`. Symlinks are skipped.
 - The indexer skips `.env` files, private keys, `node_modules`, build output, and
   agent config folders.
-- Prompt and trace text is redacted for common secrets before storage. Redaction
-  is best effort; turn capture off with `LONTAR_CAPTURE=0`.
+- Prompt, note, and trace text is redacted for common secrets before storage. A
+  task's check command is stored as written because it has to run again.
+  Redaction is best effort; turn capture off with `LONTAR_CAPTURE=0`.
 - A schema upgrade copies `memory.db` to a timestamped `.bak-` file before it
   changes anything.
 - Do not commit `memory.db`.

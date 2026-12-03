@@ -25,6 +25,8 @@ from pathlib import Path
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 DB = HOME / "memory.db"
 MCP_VERSION = "2025-06-18"
+SUPPORTED_PROTOCOLS = (MCP_VERSION, "2025-11-25")
+SERVER_VERSION = "0.3.0"
 SCHEMA_VERSION = 2
 
 SCHEMA = """
@@ -195,7 +197,10 @@ def put(con, body, title="", project="", tags="", kind="note", source="manual",
     body = (body or "").strip()
     if not body:
         raise ValueError("note body is empty")
-    title = (title or body.splitlines()[0])[:120]
+    # Catatan ditulis agen, jadi rahasia yang ikut terkirim tidak boleh tersimpan
+    # apa adanya. Sensor ini pola umum, bukan jaminan.
+    body = redact(body)
+    title = redact(title or body.splitlines()[0])[:120]
     h = digest(title, body)
     if con.execute("select 1 from notes where content_hash=?", (h,)).fetchone():
         return None
@@ -456,6 +461,16 @@ TOOLS = [
          "required": ["project", "query"]}},
 ]
 
+READ_ONLY_TOOLS = {"recall", "read_note", "memory_status", "session_context",
+                   "read_last_chat", "project_brief", "project_search"}
+
+for _tool in TOOLS:
+    _read_only = _tool["name"] in READ_ONLY_TOOLS
+    _tool["annotations"] = {"readOnlyHint": _read_only,
+                            "destructiveHint": False,
+                            "idempotentHint": _read_only,
+                            "openWorldHint": False}
+
 # Nama lama tetap diterima supaya konfigurasi yang sudah ada tidak rusak.
 ALIASES = {
     "memory_add": "remember", "memory_search": "recall", "memory_get": "read_note",
@@ -465,8 +480,17 @@ ALIASES = {
 
 
 def mcp_call(name, args):
-    name = ALIASES.get(name, name)
     con = connect()
+    try:
+        return _mcp_call(con, name, args)
+    finally:
+        # Satu koneksi per panggilan; tanpa ini server stdio menumpuk handle
+        # dan mengunci database di Windows.
+        con.close()
+
+
+def _mcp_call(con, name, args):
+    name = ALIASES.get(name, name)
     if name == "remember":
         nid = put(con, args.get("body", ""), title=args.get("title", ""), project=args.get("project", ""),
                   tags=args.get("tags", ""), kind=args.get("kind", "note"),
@@ -542,10 +566,17 @@ def rpc(msg):
         return None
     try:
         if method == "initialize":
-            info = (msg.get("params") or {}).get("clientInfo") or {}
-            note_session(connect(), info.get("name", ""), info.get("version", ""), os.getcwd())
-            result = {"protocolVersion": MCP_VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "lontar-memory", "version": "0.3.0"},
+            params = msg.get("params") or {}
+            info = params.get("clientInfo") or {}
+            con = connect()
+            try:
+                note_session(con, info.get("name", ""), info.get("version", ""), os.getcwd())
+            finally:
+                con.close()
+            asked = params.get("protocolVersion")
+            result = {"protocolVersion": asked if asked in SUPPORTED_PROTOCOLS else MCP_VERSION,
+                      "capabilities": {"tools": {}},
+                      "serverInfo": {"name": "lontar-memory", "version": SERVER_VERSION},
                       "instructions": (
                           "Lontar is local project memory. When the user asks about previous "
                           "work, an earlier conversation, or what was decided, call "
@@ -557,8 +588,16 @@ def rpc(msg):
             result = {"tools": TOOLS}
         elif method == "tools/call":
             p = msg.get("params") or {}
-            touch_session(connect(), p.get("name", ""))
-            result = mcp_call(p.get("name", ""), p.get("arguments") or {})
+            con = connect()
+            try:
+                touch_session(con, p.get("name", ""))
+            finally:
+                con.close()
+            try:
+                result = mcp_call(p.get("name", ""), p.get("arguments") or {})
+            except Exception as e:
+                result = {"content": [{"type": "text", "text": f"tool error: {e}"}],
+                          "isError": True}
         elif method == "ping":
             result = {}
         else:
