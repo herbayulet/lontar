@@ -58,7 +58,10 @@ machine.
 - Storing a prompt is one SQLite insert. The OpenCode plugin keeps one Python
   worker per session, so twenty prompts cost 114 ms of CPU instead of 2,002 ms
   from twenty separate processes.
+- A `project_search` result is 160 characters per file.
 - No embedding model runs, and no model call is made to store or find a note.
+- Both size claims are checked: `python3 src/claims.py --check-budget` and
+  `--check-brief`.
 
 ## Why not another chat-memory tool
 
@@ -285,13 +288,13 @@ tools.
 
 ## Claims
 
-Six claims in this file are checked by a command, not by a promise:
+Nine claims in this file are checked by a command, not by a promise:
 
 ```bash
 python3 src/claims.py
 ```
 
-It exits 0 only while all six hold. Each claim with its command is listed in
+It exits 0 only while all nine hold. Each claim with its command is listed in
 [docs/CLAIMS.md](docs/CLAIMS.md).
 
 ## Tests

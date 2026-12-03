@@ -41,6 +41,15 @@ CLAIMS = [
     ("redaction",
      "Common secrets are redacted before they are stored.",
      ["tests/test_security.py"]),
+    ("mcp",
+     "MCP clients get protocol negotiation and readable tool errors.",
+     ["tests/test_mcp.py"]),
+    ("context-budget",
+     "The context injected at session start stays under 700 tokens.",
+     ["--check-budget"]),
+    ("brief",
+     "A project brief is much smaller than the files it summarizes.",
+     ["--check-brief"]),
 ]
 
 LOCAL = {p.stem for p in HERE.glob("*.py")}
@@ -92,6 +101,60 @@ def check_network():
         raise AssertionError(f"modul inti membuka jaringan: {sorted(offenders)}")
 
 
+def _temp_env(home):
+    os.environ["AGENT_HARNESS_HOME"] = str(home)
+    os.environ["CLAUDE_PROJECTS"] = str(home / "none")
+    os.environ["OPENCODE_DB"] = str(home / "none.db")
+    sys.path.insert(0, str(HERE))
+
+
+def check_budget():
+    with tempfile.TemporaryDirectory() as d:
+        home = Path(d) / "home"
+        old = os.environ.get("AGENT_HARNESS_HOME")
+        _temp_env(home)
+        try:
+            import memory
+            con = memory.connect()
+            for i in range(300):
+                memory.put(con, f"catatan {i} " + "x" * 500, title=f"judul {i}")
+            text = memory.begin_text(con, "", notes=5)
+            con.close()
+            assert len(text) <= 2600, len(text)
+            # Perkiraan kasar: 4 karakter per token untuk teks Inggris/Indonesia.
+            assert len(text) / 4 <= 700, len(text)
+        finally:
+            if old is None:
+                os.environ.pop("AGENT_HARNESS_HOME", None)
+            else:
+                os.environ["AGENT_HARNESS_HOME"] = old
+
+
+def check_brief():
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d) / "proj"
+        root.mkdir()
+        total = 0
+        for i in range(40):
+            body = f"# modul {i}\n\n" + ("def f():\n    return 1\n" * 60)
+            (root / f"m{i}.py").write_text(body, encoding="utf-8")
+            total += len(body)
+        old = os.environ.get("AGENT_HARNESS_HOME")
+        _temp_env(Path(d) / "home")
+        try:
+            import project
+            project.index(root, force=True, quiet=True)
+            project.allow(root)
+            brief = project.brief(root)
+            assert len(brief) < total / 10, (len(brief), total)
+            assert len(brief) <= 2000, len(brief)
+        finally:
+            if old is None:
+                os.environ.pop("AGENT_HARNESS_HOME", None)
+            else:
+                os.environ["AGENT_HARNESS_HOME"] = old
+
+
 def check_sqlite():
     with tempfile.TemporaryDirectory() as d:
         home = Path(d)
@@ -123,6 +186,8 @@ CHECKS = {
     "--check-stdlib": check_stdlib,
     "--check-network": check_network,
     "--check-sqlite": check_sqlite,
+    "--check-budget": check_budget,
+    "--check-brief": check_brief,
 }
 
 
@@ -168,6 +233,8 @@ def main():
     ap.add_argument("--check-stdlib", action="store_true")
     ap.add_argument("--check-network", action="store_true")
     ap.add_argument("--check-sqlite", action="store_true")
+    ap.add_argument("--check-budget", action="store_true")
+    ap.add_argument("--check-brief", action="store_true")
     a = ap.parse_args()
     if a.md:
         markdown()

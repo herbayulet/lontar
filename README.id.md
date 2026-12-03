@@ -58,8 +58,11 @@ mesinmu.
 - Menyimpan prompt satu insert SQLite. Plugin OpenCode memakai satu worker Python
   per sesi, jadi dua puluh prompt memakai 114 ms CPU, bukan 2.002 ms dari dua
   puluh proses terpisah.
+- Hasil `project_search` 160 karakter per berkas.
 - Tidak ada model embedding, dan tidak ada panggilan model untuk menyimpan atau
   mencari catatan.
+- Kedua klaim ukuran diperiksa: `python3 src/claims.py --check-budget` dan
+  `--check-brief`.
 
 ## Bedanya dengan alat ingatan obrolan
 
@@ -283,13 +286,13 @@ menyebut nama tool.
 
 ## Klaim
 
-Enam klaim di berkas ini diperiksa oleh perintah, bukan oleh janji:
+Sembilan klaim di berkas ini diperiksa oleh perintah, bukan oleh janji:
 
 ```bash
 python3 src/claims.py
 ```
 
-Perintah itu keluar 0 hanya selama keenamnya masih benar. Daftar klaim beserta
+Perintah itu keluar 0 hanya selama kesembilannya masih benar. Daftar klaim beserta
 perintahnya ada di [docs/CLAIMS.md](docs/CLAIMS.md).
 
 ## Tes
