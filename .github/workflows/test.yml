@@ -9,8 +9,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.12"]
+        include:
+          - os: macos-latest
+            python: "3.10"
+          - os: macos-latest
+            python: "3.12"
+    # macOS runners are slow to start and scarce. Pull requests get Linux and
+    # Windows; every push to main still runs the full matrix, macOS included.
+    if: github.event_name != 'pull_request' || matrix.os != 'macos-latest'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
