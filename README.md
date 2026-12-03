@@ -36,7 +36,9 @@ irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
 ```
 
 No Python? Download `lontar-windows.exe`, `lontar-macos`, or `lontar-linux`
-from [Releases](https://github.com/herbayulet/lontar/releases).
+from [Releases](https://github.com/herbayulet/lontar/releases). Those binaries are
+from 0.3.0; the scripts above install current `main`. They are unsigned, so expect
+a SmartScreen or Gatekeeper warning.
 
 Then connect a client:
 
@@ -319,7 +321,8 @@ Early. The core is memory, project index, tasks, traces, dashboard, and the
 claims page; those are tested on Linux, macOS, and Windows. Coach, arena,
 optimize, blueprint, and news are experimental and marked as such in the CLI.
 The arena has not been run against another skill optimizer, so no comparative
-claim is made. Treat it as a tool for people who want their AI work checked, not
+claim is made. Who it is ready for today, and what blocks a wider release:
+[docs/READINESS.md](docs/READINESS.md). Treat it as a tool for people who want their AI work checked, not
 as a finished platform.
 
 ## License
