@@ -7,7 +7,7 @@
 # Butuh Python 3.10+. Kalau tidak mau pasang Python, pakai lontar-windows.exe
 # dari halaman Releases. Data tetap di %USERPROFILE%\.agent-harness.
 param(
-  [ValidateSet("opencode", "claude", "none")][string]$Client = "opencode",
+  [ValidateSet("opencode", "claude", "claude-code", "cursor", "gemini", "none")][string]$Client = "opencode",
   [string]$Version = "main",
   [string]$Dest = "$env:LOCALAPPDATA\Lontar",
   [string]$Local = "",
@@ -78,9 +78,12 @@ try {
   Write-Host "perintah: $cmd"
 
   switch ($Client) {
-    "claude"   { & $cmd install --claude }
-    "opencode" { & $cmd install --opencode }
-    "none"     { }
+    "claude"      { & $cmd install --claude }
+    "claude-code" { & $cmd install --claude-code }
+    "cursor"      { & $cmd install --cursor }
+    "gemini"      { & $cmd install --gemini }
+    "opencode"    { & $cmd install --opencode }
+    "none"        { }
   }
 } finally {
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue

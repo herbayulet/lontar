@@ -2,9 +2,13 @@
 
 usage:
   python install.py --claude          # sambungkan ke Claude Desktop
+  python install.py --claude-code     # sambungkan ke Claude Code (~/.claude.json)
+  python install.py --cursor          # sambungkan ke Cursor (~/.cursor/mcp.json)
+  python install.py --gemini          # sambungkan ke Gemini CLI (~/.gemini/settings.json)
+  python install.py --opencode        # MCP + plugin hook OpenCode
   python install.py --launcher        # buat pintasan dashboard di Desktop
   python install.py --claude --launcher
-  python install.py --uninstall       # lepas dari Claude Desktop
+  python install.py --uninstall       # lepas dari semua klien yang terdeteksi
   python install.py --check           # periksa hasil pemasangan
 
 Tidak butuh admin, tidak menyentuh registry Windows. Konfigurasi lama dicadangkan
@@ -248,6 +252,63 @@ def make_launcher(directory=None):
     return f
 
 
+def install_json_client(path, create=True):
+    """Tambah entri lontar ke config JSON klien berbentuk mcpServers."""
+    p = Path(path)
+    if not p.exists() and not create:
+        return None
+    p.parent.mkdir(parents=True, exist_ok=True)
+    data = {}
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            raise SystemExit(f"konfigurasi bukan JSON sah: {p}. Perbaiki atau hapus dulu.")
+    servers = data.setdefault("mcpServers", {})
+    servers[NAME] = server_entry()
+    backup(p)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return p
+
+
+def claude_code_path():
+    return Path(os.environ.get("CLAUDE_CONFIG") or (Path.home() / ".claude.json"))
+
+
+def cursor_path():
+    return Path(os.environ.get("CURSOR_CONFIG") or (Path.home() / ".cursor" / "mcp.json"))
+
+
+def gemini_path():
+    return Path(os.environ.get("GEMINI_CONFIG") or (Path.home() / ".gemini" / "settings.json"))
+
+
+def installed_json(path):
+    p = Path(path)
+    if not p.exists():
+        return False
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return NAME in (data.get("mcpServers") or {})
+
+
+def remove_json_client(path):
+    p = Path(path)
+    if not p.exists():
+        return False
+    data = json.loads(p.read_text(encoding="utf-8"))
+    servers = data.get("mcpServers") or {}
+    if NAME not in servers:
+        return False
+    backup(p)
+    del servers[NAME]
+    data["mcpServers"] = servers
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return True
+
+
 def check_opencode(directory=None):
     d = Path(directory or opencode_dir())
     config = next((p for p in (d / "opencode.jsonc", d / "opencode.json") if p.exists()), None)
@@ -262,6 +323,9 @@ def check_opencode(directory=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--claude", action="store_true")
+    ap.add_argument("--claude-code", action="store_true")
+    ap.add_argument("--cursor", action="store_true")
+    ap.add_argument("--gemini", action="store_true")
     ap.add_argument("--opencode", action="store_true")
     ap.add_argument("--launcher", action="store_true")
     ap.add_argument("--uninstall", action="store_true")
@@ -275,13 +339,21 @@ def main():
         ook, op = check_opencode(a.dir or None)
         print(("SIAP" if cok else "BELUM terpasang") + f": Claude Desktop {p}")
         print(("SIAP" if ook else "BELUM terpasang") + f": OpenCode {op}")
-        sys.exit(0 if (cok or ook) else 1)
+        for label, path in (("Claude Code", claude_code_path()), ("Cursor", cursor_path()),
+                            ("Gemini CLI", gemini_path())):
+            print(("SIAP" if installed_json(path) else "BELUM terpasang") + f": {label} {path}")
+        sys.exit(0 if (cok or ook or installed_json(claude_code_path())
+                       or installed_json(cursor_path()) or installed_json(gemini_path())) else 1)
 
     if a.uninstall:
         p = disconnect_claude(a.dir)
         print(f"entri {NAME} dilepas dari {p}" if p else "konfigurasi Claude tidak ditemukan")
         if uninstall_opencode(a.dir or None):
             print("OpenCode: entri MCP dan plugin lontar dilepas")
+        for label, path in (("Claude Code", claude_code_path()), ("Cursor", cursor_path()),
+                            ("Gemini CLI", gemini_path())):
+            if remove_json_client(path):
+                print(f"{label}: entri {NAME} dilepas")
         return
 
     if a.opencode:
@@ -300,11 +372,25 @@ def main():
             print(f"cadangan konfigurasi lama: {b}")
         print("Tutup dan buka ulang Claude Desktop. Lalu coba tulis: 'cari catatan soal video'.")
 
+    if a.claude_code:
+        p = install_json_client(claude_code_path())
+        print(f"Claude Code disambungkan: {p}")
+        print("Mulai ulang Claude Code. Tool lontar muncul di sesi baru.")
+
+    if a.cursor:
+        p = install_json_client(cursor_path())
+        print(f"Cursor disambungkan: {p}")
+        print("Mulai ulang Cursor.")
+
+    if a.gemini:
+        p = install_json_client(gemini_path())
+        print(f"Gemini CLI disambungkan: {p}")
+
     if a.launcher:
         f = make_launcher()
         print(f"pintasan dashboard dibuat: {f}")
 
-    if not (a.claude or a.opencode or a.launcher):
+    if not (a.claude or a.claude_code or a.cursor or a.gemini or a.opencode or a.launcher):
         print(__doc__)
 
 

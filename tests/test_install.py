@@ -1,5 +1,5 @@
-"""Tes pemasang Claude Desktop. usage: python3 -I harness/test_install.py"""
-import json, subprocess, sys, tempfile
+"""Tes pemasang klien. usage: python3 -I tests/test_install.py"""
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "src"
@@ -21,6 +21,9 @@ def setup_entry_for_test():
 def main():
     with tempfile.TemporaryDirectory() as d:
         cfg = Path(d)
+        os.environ["CLAUDE_CONFIG"] = str(cfg / "claude.json")
+        os.environ["CURSOR_CONFIG"] = str(cfg / "cursor" / "mcp.json")
+        os.environ["GEMINI_CONFIG"] = str(cfg / "gemini" / "settings.json")
         r = run(["--check", "--dir", str(cfg)])
         assert r.returncode == 1, r.stdout
 
@@ -67,6 +70,31 @@ def main():
                                     if not l.strip().startswith("//")))
         assert "lontar" not in data["mcp"], data
         assert not (oc / "plugins" / "lontar").exists()
+
+        # Klien JSON lain: Claude Code, Cursor, Gemini CLI
+        existing = Path(d) / "claude.json"
+        existing.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}, "keep": 1}), encoding="utf-8")
+        for flag, path in (("--claude-code", existing),
+                           ("--cursor", Path(os.environ["CURSOR_CONFIG"])),
+                           ("--gemini", Path(os.environ["GEMINI_CONFIG"]))):
+            r = run([flag])
+            assert r.returncode == 0, (flag, r.stderr)
+            run([flag])
+            data = json.loads(path.read_text(encoding="utf-8"))
+            assert "lontar" in data["mcpServers"], (flag, data)
+            assert len([k for k in data["mcpServers"] if k == "lontar"]) == 1
+        data = json.loads(existing.read_text(encoding="utf-8"))
+        assert "other" in data["mcpServers"] and data["keep"] == 1, "config lama rusak"
+
+        r = run(["--check", "--dir", str(cfg)])
+        assert r.returncode == 0 and r.stdout.count("SIAP") >= 3, r.stdout
+
+        r = run(["--uninstall", "--dir", str(cfg)])
+        assert r.returncode == 0, r.stderr
+        for path in (existing, Path(os.environ["CURSOR_CONFIG"]), Path(os.environ["GEMINI_CONFIG"])):
+            if path.exists():
+                data = json.loads(path.read_text(encoding="utf-8"))
+                assert "lontar" not in (data.get("mcpServers") or {}), path
 
         # mode biner: perintah harus memakai biner itu sendiri
         sys.frozen = True

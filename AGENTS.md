@@ -24,6 +24,9 @@ instead of guessing.
    npx lontar install --claude       # Claude Desktop
    ```
 
+Other clients have their own flag after any install path:
+`lontar install --claude-code`, `--cursor`, `--gemini`. They get MCP tools only.
+
 Never use `sudo`. Never write outside the user's home directory. The installer
 backs up any client config before editing it.
 

@@ -82,6 +82,9 @@ esac
 case "$CLIENT" in
   none) ;;
   claude) "$BIN/lontar" install --claude ;;
+  claude-code) "$BIN/lontar" install --claude-code ;;
+  cursor) "$BIN/lontar" install --cursor ;;
+  gemini) "$BIN/lontar" install --gemini ;;
   opencode) "$BIN/lontar" install --opencode ;;
-  *) echo "client tidak dikenal: $CLIENT (pakai opencode, claude, atau none)" >&2; exit 2 ;;
+  *) echo "client tidak dikenal: $CLIENT (pakai opencode, claude, claude-code, cursor, gemini, none)" >&2; exit 2 ;;
 esac

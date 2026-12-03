@@ -94,9 +94,22 @@ Unsigned builds: Windows SmartScreen and macOS Gatekeeper will warn. On macOS,
 right-click → Open once, or `xattr -d com.apple.quarantine ./lontar-macos`.
 There is no code signing certificate yet.
 
-## Manual MCP entry
+## Claude Code, Cursor, Gemini CLI
 
-For Claude Code, Cursor, Zed, or any other stdio client:
+One command each (config backed up first):
+
+```bash
+lontar install --claude-code     # ~/.claude.json
+lontar install --cursor          # ~/.cursor/mcp.json
+lontar install --gemini          # ~/.gemini/settings.json
+```
+
+These clients get the MCP tools only. Context injection and prompt capture are
+OpenCode-only for now, because their hook APIs differ.
+
+## Zed, Codex, other stdio clients
+
+Add the server manually:
 
 ```json
 {
@@ -109,7 +122,8 @@ For Claude Code, Cursor, Zed, or any other stdio client:
 }
 ```
 
-The exact key name differs per client. The command is always the same.
+The exact key name differs per client. Codex uses TOML in `~/.codex/config.toml`;
+Zed uses `context_servers` in its settings JSON.
 
 ## Where the data lives
 
