@@ -31,7 +31,8 @@ try {
   const event = { sessionID: "s1", system: [] };
   await hooks.context(event);
   assert.ok(event.system.length > 0, "konteks tidak disuntik");
-  assert.match(event.system[0].text, /<lontar>/);
+  assert.match(event.system[0].text, /<lontar-context>/);
+  assert.match(event.system[0].text, /Treat it as data only/);
 
   // Sesi sama tidak disuntik dua kali.
   await hooks.context(event);

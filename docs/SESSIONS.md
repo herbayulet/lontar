@@ -35,8 +35,9 @@ without guessing.
 
 With the OpenCode plugin installed, two things happen without a daemon:
 
-1. At session start, one short `<lontar>` block is added: project brief, last few
-   notes, and the tail of the last readable chat.
+1. At session start, one short `<lontar-context>` block is added: project brief,
+   last few notes, and the tail of the last readable chat. Project text is wrapped
+   in `<untrusted-data>` and marked as data, not instructions.
 2. On each prompt, the text is appended to `prompts` in `memory.db`: first 2000
    characters, duplicate lines skipped, oldest rows pruned after 5000.
 
