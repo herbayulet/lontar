@@ -10,12 +10,13 @@ instead of guessing.
 ## If the user asks you to install Lontar
 
 1. Check what is available: `node --version`, `python3 --version` (Windows:
-   `python --version` or `py -3 --version`).
-2. Prefer the npm path when Node exists:
+   `python --version` or `py -3 --version`), and `npm view lontar version`.
+2. Prefer the npm path when Node exists **and the package resolves**:
    ```bash
    npx lontar install --opencode     # OpenCode
    npx lontar install --claude       # Claude Desktop
    ```
+   If `npm view lontar version` fails, do not use npx; go to step 3.
 3. Else, with Python 3.10+:
    - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh`
    - Windows: `irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex`
