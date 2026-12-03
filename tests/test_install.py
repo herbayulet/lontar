@@ -45,6 +45,26 @@ def main():
         data = json.loads(p.read_text(encoding="utf-8"))
         assert "lontar" not in data["mcpServers"] and "other" in data["mcpServers"], data
 
+        # OpenCode: tambah entri MCP dan plugin, lalu lepas lagi
+        oc = Path(d) / "opencode"
+        oc.mkdir()
+        cfg = oc / "opencode.jsonc"
+        cfg.write_text('{\n  // komentar harus bertahan\n  "mcp": {}\n}\n', encoding="utf-8")
+        r = run(["--opencode", "--dir", str(oc)])
+        assert r.returncode == 0, r.stderr
+        text = cfg.read_text(encoding="utf-8")
+        assert "komentar harus bertahan" in text, "komentar JSONC hilang"
+        data = json.loads("\n".join(l for l in text.splitlines() if not l.strip().startswith("//")))
+        assert "lontar" in data["mcp"], data
+        assert (oc / "plugins" / "lontar" / "index.js").exists(), "plugin tidak dipasang"
+
+        r = run(["--uninstall", "--dir", str(oc)])
+        assert r.returncode == 0, r.stderr
+        data = json.loads("\n".join(l for l in cfg.read_text(encoding="utf-8").splitlines()
+                                    if not l.strip().startswith("//")))
+        assert "lontar" not in data["mcp"], data
+        assert not (oc / "plugins" / "lontar").exists()
+
         # mode biner: perintah harus memakai biner itu sendiri
         sys.frozen = True
         try:

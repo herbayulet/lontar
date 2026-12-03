@@ -81,6 +81,12 @@ def now():
 def connect(path=DB):
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
+    # Database berisi catatan dan prompt: jangan biarkan terbaca user lain.
+    for target, mode in ((path.parent, 0o700), (path, 0o600)):
+        try:
+            os.chmod(target, mode)
+        except OSError:
+            pass
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
     con.execute("PRAGMA synchronous=NORMAL")
