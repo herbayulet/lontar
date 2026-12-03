@@ -58,8 +58,11 @@ mesinmu.
 - Menyimpan prompt satu insert SQLite. Plugin OpenCode memakai satu worker Python
   per sesi, jadi dua puluh prompt memakai 114 ms CPU, bukan 2.002 ms dari dua
   puluh proses terpisah.
+- Hasil `project_search` 160 karakter per berkas.
 - Tidak ada model embedding, dan tidak ada panggilan model untuk menyimpan atau
   mencari catatan.
+- Kedua klaim ukuran diperiksa: `python3 src/claims.py --check-budget` dan
+  `--check-brief`.
 
 ## Bedanya dengan alat ingatan obrolan
 
@@ -280,23 +283,6 @@ menyebut nama tool.
 - Prompt injection lewat teks repo belum tuntas.
 - Installer Windows dan macOS diuji di CI, belum di mesin fisik.
 - Coach dan arena belum punya benchmark independen.
-
-## Biaya token
-
-Lontar dibuat supaya konteks yang dipakai lebih kecil dari yang dihemat. Diukur
-di repo ini:
-
-| Bagian | Ukuran |
-|---|---|
-| Blok sesi, batas keras | 2.600 karakter, sekitar 650 token |
-| Brief proyek di sini | 623 karakter, sekitar 156 token |
-| Teks yang diringkasnya | 21.479 karakter indeks dari 83 berkas |
-| Hasil `project_search` | 160 karakter per berkas |
-| Panggilan model untuk menyimpan atau mencari catatan | 0 |
-
-Brief berisi struktur, bukan isi berkas. Ia peta, bukan pengganti membaca satu
-berkas yang memang kamu butuhkan. Kedua angka diperiksa:
-`python3 src/claims.py --check-budget` dan `--check-brief`.
 
 ## Klaim
 

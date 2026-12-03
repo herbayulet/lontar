@@ -58,7 +58,10 @@ machine.
 - Storing a prompt is one SQLite insert. The OpenCode plugin keeps one Python
   worker per session, so twenty prompts cost 114 ms of CPU instead of 2,002 ms
   from twenty separate processes.
+- A `project_search` result is 160 characters per file.
 - No embedding model runs, and no model call is made to store or find a note.
+- Both size claims are checked: `python3 src/claims.py --check-budget` and
+  `--check-brief`.
 
 ## Why not another chat-memory tool
 
@@ -282,22 +285,6 @@ tools.
 - Prompt injection through repository text is not fully solved.
 - Windows and macOS installers have CI coverage but no physical test yet.
 - The coach and arena have no independent benchmark.
-
-## Token cost
-
-Lontar is built to spend less context than it saves. Measured in this repository:
-
-| Item | Size |
-|---|---|
-| Session block, hard ceiling | 2,600 characters, about 650 tokens |
-| Project brief here | 623 characters, about 156 tokens |
-| Text it summarizes | 21,479 characters of index over 83 files |
-| `project_search` result | 160 characters per file |
-| Model calls to store or find a note | 0 |
-
-The brief lists structure, not file contents, so it is a map and not a
-replacement for reading the one file you need. Both numbers are checked:
-`python3 src/claims.py --check-budget` and `--check-brief`.
 
 ## Claims
 
