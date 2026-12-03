@@ -24,7 +24,7 @@ function run(args, input = "") {
       const child = execFile(
         PYTHON,
         [ENTRY, ...args],
-        { timeout: 6000, maxBuffer: 1024 * 1024 },
+        { timeout: 8000, maxBuffer: 1024 * 1024 },
         (error, stdout) => ok(error ? "" : String(stdout || "")),
       );
       if (input && child.stdin) {
@@ -34,6 +34,14 @@ function run(args, input = "") {
       ok("");
     }
   });
+}
+
+async function runWithRetry(args, input = "", tries = 2) {
+  for (let i = 0; i < tries; i++) {
+    const out = await run(args, input);
+    if (out.trim()) return out;
+  }
+  return "";
 }
 
 export default {
@@ -48,7 +56,7 @@ export default {
           const sessionID = String(event?.sessionID ?? "");
           if (!sessionID || delivered.has(sessionID) || !Array.isArray(event.system)) return;
           delivered.add(sessionID);
-          const text = await run(["begin", "--project", directory, "--client", "opencode", "--limit", "5"]);
+          const text = await runWithRetry(["begin", "--project", directory, "--client", "opencode", "--limit", "5"]);
           if (text.trim()) event.system.push({ type: "text", text: text.trim() });
         });
       } catch (error) {
