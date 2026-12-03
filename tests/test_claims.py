@@ -1,0 +1,33 @@
+"""Tes papan klaim. usage: python3 -I tests/test_claims.py"""
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CLAIMS = ROOT / "src" / "claims.py"
+
+
+def main():
+    r = subprocess.run([sys.executable, str(CLAIMS)], cwd=ROOT, text=True, capture_output=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "6/6 klaim terbukti" in r.stdout, r.stdout
+
+    # Jalur gagal harus benar-benar gagal, bukan selalu hijau.
+    sys.path.insert(0, str(ROOT / "src"))
+    import claims
+    ok, detail = claims.run_one("tests/tidak_ada.py")
+    assert ok is False and detail, (ok, detail)
+    ids = [c[0] for c in claims.CLAIMS]
+    assert len(ids) == len(set(ids)), ids
+
+    # Tabel markdown yang dipakai docs/CLAIMS.md harus memuat setiap klaim.
+    r = subprocess.run([sys.executable, str(CLAIMS), "--md"], cwd=ROOT,
+                       text=True, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    for _, claim, _ in claims.CLAIMS:
+        assert claim in r.stdout, claim
+    print("selftest klaim lulus")
+
+
+if __name__ == "__main__":
+    main()

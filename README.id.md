@@ -260,6 +260,17 @@ menyebut nama tool.
 - Installer Windows dan macOS diuji di CI, belum di mesin fisik.
 - Coach dan arena belum punya benchmark independen.
 
+## Klaim
+
+Enam klaim di berkas ini diperiksa oleh perintah, bukan oleh janji:
+
+```bash
+python3 src/claims.py
+```
+
+Perintah itu keluar 0 hanya selama keenamnya masih benar. Daftar klaim beserta
+perintahnya ada di [docs/CLAIMS.md](docs/CLAIMS.md).
+
 ## Tes
 
 ```bash

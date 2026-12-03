@@ -26,13 +26,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import arena, blueprint, coach, dashboard, demo, install, local, memory, news, optimize, project, setup, tasks, traces, transcripts
+import arena, blueprint, claims, coach, dashboard, demo, install, local, memory, news, optimize, project, setup, tasks, traces, transcripts
 
 COMMANDS = {
     "serve": memory, "install": install, "dashboard": dashboard,
     "project": project, "tasks": tasks, "coach": coach, "arena": arena,
     "blueprint": blueprint, "news": news, "demo": demo, "recall": transcripts,
     "local": local, "setup": setup, "traces": traces, "optimize": optimize,
+    "claims": claims,
 }
 
 
