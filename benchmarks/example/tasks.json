@@ -1,0 +1,26 @@
+{
+  "test": [
+    {
+      "id": "t1",
+      "prompt": "Sebutkan satu modul Lontar yang menyajikan dashboard lokal. Jawab satu kata.",
+      "expect": ["dashboard"]
+    },
+    {
+      "id": "t2",
+      "prompt": "Sebutkan perintah yang dipakai untuk memeriksa tugas. Jawab satu kata.",
+      "expect": ["check"]
+    },
+    {
+      "id": "t3",
+      "prompt": "Sebutkan nama tabel SQLite yang menyimpan catatan. Jawab satu kata.",
+      "expect": ["notes"]
+    }
+  ],
+  "validation": [
+    {
+      "id": "v1",
+      "prompt": "Sebutkan nama tool yang mengembalikan konteks sesi. Jawab satu kata.",
+      "expect": ["session_context"]
+    }
+  ]
+}

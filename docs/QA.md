@@ -27,6 +27,7 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
 | Traces | `test_traces.py` | check writes pass/fail labels, filter, stats, JSONL export |
 | Promotion gate | `test_optimize.py` | candidate from an external optimizer is accepted only on validation gain; rejected run exits non-zero |
 | Migration | `test_migration.py` | old database gets the new column, one backup is made, fresh database starts at the current version |
+| Benchmark | `test_benchmark.py` | runner records pass rate, tokens, failures, and repeats |
 | Others | arena, coach, blueprint, dashboard, demo, news, transcripts | module behaviour without network or model |
 
 ## Measured by hand
@@ -52,6 +53,6 @@ CI runs the same on Ubuntu, macOS, and Windows, Python 3.10 and 3.12.
   the bearer token from `~/.agent-harness/http_token`.
 - Only forward, additive migrations are tested. There is no downgrade path; keep
   the automatic `.bak-*` file until you are sure the new version is fine.
-- No independent benchmark of coach/arena yet. No claim is made that it beats
-  another tool. Traces and the `optimize.py` gate exist, but no public benchmark
-  and no fine-tuning pipeline are built.
+- No independent benchmark has been run yet. The runner and rules exist, but no
+  published result and no third-party rerun. No claim is made that it beats
+  another tool.

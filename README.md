@@ -194,6 +194,19 @@ python3 src/arena.py --skill skill.best.md --tasks tasks.json \
 `arena.py` exits 0 only on a real win. No public benchmark exists yet, so this
 repository makes no claim that it beats another optimizer.
 
+## Benchmark
+
+There is no public benchmark yet, and no claim that Lontar beats another tool.
+The runner exists so a claim can be tested later:
+
+```bash
+python3 benchmarks/run.py --tasks benchmarks/example/tasks.json \
+  --cmd 'python3 agent.py' --label baseline --out runs/bench --repeats 3
+```
+
+It records pass rate, tokens, and time per run, including failures. Rules for a
+fair run, and what "independent" means: [benchmarks/README.md](benchmarks/README.md).
+
 ## Design documents
 
 ```bash

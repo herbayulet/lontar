@@ -1,6 +1,8 @@
 # Jangan commit basis data atau hasil ekspor.
 memory.db
 memory.db-*
+memory.db.bak-*
+runs/
 memori/
 cadangan/
 memory/
