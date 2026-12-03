@@ -25,7 +25,7 @@ const ctx = {
 
 const plugin = (await import(pathToFileURL(join(HERE, "plugin.js")).href)).default;
 assert.equal(plugin.id, "lontar");
-await plugin.setup(ctx);
+const teardown = await plugin.setup(ctx);
 
 try {
   const event = { sessionID: "s1", system: [] };
@@ -39,6 +39,7 @@ try {
   assert.equal(event.system.length, 1, "konteks dobel");
 
   await hooks.prompt({ sessionID: "s1", prompt: { text: "ingat percobaan plugin" } });
+  await hooks.prompt({ sessionID: "s1", prompt: { text: "prompt kedua lewat worker" } });
   async function stats() {
     return execFileSync(process.env.LONTAR_PYTHON,
       [join(ROOT, "src", "memory.py"), "stats"], { env: process.env, encoding: "utf-8" });
@@ -46,17 +47,19 @@ try {
   let out = "";
   for (let i = 0; i < 40; i++) {
     out = await stats();
-    if (/1 prompts/.test(out)) break;
+    if (/2 prompts/.test(out)) break;
     await new Promise((r) => setTimeout(r, 100));
   }
-  assert.match(out, /1 prompts/, out);
+  assert.match(out, /2 prompts/, out);
 
   // Prompt kosong diabaikan.
   await hooks.prompt({ sessionID: "s1", prompt: { text: "" } });
   await new Promise((r) => setTimeout(r, 300));
   const out2 = await stats();
-  assert.match(out2, /1 prompts/, out2);
+  assert.match(out2, /2 prompts/, out2);
   console.log("selftest plugin lulus");
 } finally {
+  teardown();
+  await new Promise((r) => setTimeout(r, 400));
   rmSync(home, { recursive: true, force: true });
 }

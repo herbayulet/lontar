@@ -776,6 +776,27 @@ def main():
         pid = capture_prompt(connect(), body, project=a.project, client=a.client, session=a.session)
         print(f"prompt #{pid}" if pid else "skipped")
         return
+    if a.cmd == "prompt-serve":
+        # Satu proses per sesi klien, bukan satu proses per prompt. Baris JSON:
+        # {body, project, client, session}. Gagal satu baris tidak mematikan.
+        con = connect()
+        for line in sys.stdin:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            try:
+                capture_prompt(con, data.get("body", ""), project=data.get("project", ""),
+                               client=data.get("client", ""), session=data.get("session", ""))
+                sys.stdout.write("ok\n")
+            except Exception as e:
+                sys.stdout.write(f"error: {e}\n")
+            sys.stdout.flush()
+        con.close()
+        return
     if a.cmd == "export":
         n, md, jsonl = export(connect(), a.out, include_private=a.all)
         print(f"{n} notes exported to {md} and {jsonl}")
