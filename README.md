@@ -218,8 +218,8 @@ Profiles: `light` (5 documents), `standard` (10), `full` (14, default). `new`
 records the profile, so `check` validates only the documents you chose. A small
 project does not need fourteen.
 
-The full set runs from BRD to DRP. Every required section is checked; an empty
-section fails the command.
+The full set runs from BRD to DRP. Every section needs one sentence of at least
+40 characters; `todo`, `tbd`, and other placeholders fail the command.
 
 ## Clients
 

@@ -108,6 +108,10 @@ def new(out, name, profile="full"):
     return written
 
 
+PLACEHOLDERS = {"todo", "tbd", "isi", "isi di sini", "diisi", "lorem ipsum",
+                "belum", "belum diisi", "contoh", "-", "..."}
+
+
 def check(d, profile=None):
     d = Path(d)
     missing, empty = [], []
@@ -118,15 +122,19 @@ def check(d, profile=None):
             missing.append(code)
             continue
         text = p.read_text(encoding="utf-8")
+        if not text.lstrip().startswith("# "):
+            empty.append(f"{code}: judul H1 hilang")
         for s in sections:
             if f"## {s}" not in text:
                 empty.append(f"{code}: bagian '{s}' hilang")
             else:
-                # bagian dianggap terisi kalau ada lebih dari satu baris berisi teks
+                # Satu kalimat utuh, bukan "- todo". Batas 40 karakter cukup
+                # untuk menolak pengisi kosong tanpa memaksa esai.
                 block = text.split(f"## {s}", 1)[1].split("## ", 1)[0]
                 lines = [x.strip("- ").strip() for x in block.splitlines() if x.strip().startswith("- ")]
-                if not any(len(x) > 3 for x in lines):
-                    empty.append(f"{code}: bagian '{s}' masih kosong")
+                if not any(len(x) >= 40 and x.lower().strip(".:!") not in PLACEHOLDERS
+                           for x in lines):
+                    empty.append(f"{code}: bagian '{s}' belum berisi kalimat")
     return missing, empty
 
 

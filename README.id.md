@@ -219,8 +219,8 @@ Profil: `light` (5 dokumen), `standard` (10), `full` (14, bawaan). `new` mencata
 profil yang dipilih, jadi `check` hanya memeriksa dokumen yang kamu pilih. Proyek
 kecil tidak perlu empat belas dokumen.
 
-Set lengkapnya dari BRD sampai DRP. Setiap bagian wajib diperiksa; bagian kosong
-menggagalkan perintah.
+Set lengkapnya dari BRD sampai DRP. Setiap bagian butuh satu kalimat minimal 40
+karakter; `todo`, `tbd`, dan pengisi kosong lain menggagalkan perintah.
 
 ## Klien
 
