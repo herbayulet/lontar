@@ -92,8 +92,12 @@ def main():
                 except OSError:
                     time.sleep(0.1)
             if not started:
-                err = proc.stderr.read() if proc.poll() is not None else "(server masih jalan)"
-                raise AssertionError(f"server HTTP tidak siap di port {port}: {err}")
+                proc.terminate()
+                proc.wait(timeout=10)
+                out = proc.stdout.read() if proc.stdout else ""
+                err = proc.stderr.read() if proc.stderr else ""
+                raise AssertionError(f"server HTTP tidak siap di port {port}"
+                                     f"\nstdout: {out[-500:]}\nstderr: {err[-500:]}")
             token = (home / "http_token").read_text(encoding="utf-8").strip()
             body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}).encode()
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
