@@ -322,8 +322,9 @@ claims page; those are tested on Linux, macOS, and Windows. Coach, arena,
 optimize, blueprint, and news are experimental and marked as such in the CLI.
 The arena has not been run against another skill optimizer, so no comparative
 claim is made. Who it is ready for today, and what blocks a wider release:
-[docs/READINESS.md](docs/READINESS.md) Roadmap to 1.0: [docs/ROADMAP.md](docs/ROADMAP.md).. Treat it as a tool for people who want their AI work checked, not
-as a finished platform.
+[docs/READINESS.md](docs/READINESS.md). What each version must prove before the
+next: [docs/ROADMAP.md](docs/ROADMAP.md). Treat it as a tool for people who want
+their AI work checked, not as a finished platform.
 
 ## License
 

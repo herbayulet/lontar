@@ -319,8 +319,10 @@ Tahap awal. Intinya adalah ingatan, indeks proyek, tugas, traces, dasbor, dan
 halaman klaim; semuanya diuji di Linux, macOS, dan Windows. Coach, arena,
 optimize, blueprint, dan berita eksperimental dan ditandai begitu di CLI. Arena
 belum dijalankan melawan optimizer skill lain, jadi tidak ada klaim perbandingan.
-Pakai ini kalau kamu ingin pekerjaan AI-mu diperiksa, bukan sebagai platform yang
-sudah selesai.
+Untuk siapa ini siap hari ini, dan apa yang menahan rilis lebih luas:
+[docs/READINESS.md](docs/READINESS.md). Apa yang harus dibuktikan tiap versi:
+[docs/ROADMAP.md](docs/ROADMAP.md). Pakai ini kalau kamu ingin pekerjaan AI-mu
+diperiksa, bukan sebagai platform yang sudah selesai.
 
 ## Lisensi
 
