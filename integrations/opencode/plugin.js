@@ -24,7 +24,7 @@ function run(args, input = "") {
       const child = execFile(
         PYTHON,
         [ENTRY, ...args],
-        { timeout: 2500, maxBuffer: 1024 * 1024 },
+        { timeout: 6000, maxBuffer: 1024 * 1024 },
         (error, stdout) => ok(error ? "" : String(stdout || "")),
       );
       if (input && child.stdin) {
