@@ -34,11 +34,32 @@ Lontar tidak membuat model lebih pintar. Lontar membuat pekerjaan bisa diperiksa
 | Daftar tugas | Tugas jadi `done` kalau pemeriksanya keluar 0. `--force` dicatat, tidak disembunyikan |
 | Bukti basi | Hasil lulus ditandai stale saat berkas berubah, dan `report` gagal sampai dijalankan ulang |
 | Jejak kegagalan | Setiap check meninggalkan label lulus/gagal beserta agent, model, dan skill |
-| Latihan skill | Skill hasil tulis ulang hanya disimpan kalau skornya naik di tugas yang tidak dipakai menulisnya |
-| Gerbang ML | GEPA, DSPy, atau optimizer apa pun boleh mengusulkan; Lontar yang memutuskan |
-| Dokumen perancangan | 5, 10, atau 14 dokumen dengan bagian wajib. Bagian kosong menggagalkan check |
+| Latihan skill (eksperimental) | Skill hasil tulis ulang hanya disimpan kalau skornya naik di tugas yang tidak dipakai menulisnya |
+| Gerbang ML (eksperimental) | GEPA, DSPy, atau optimizer apa pun boleh mengusulkan; Lontar yang memutuskan |
+| Dokumen perancangan (eksperimental) | 5, 10, atau 14 dokumen dengan bagian wajib. Bagian kosong menggagalkan check |
 | Dasbor | Satu halaman lokal berisi tugas dan semua catatan, bisa dicari |
 | Jangkauan klien | Claude Desktop, Claude Code, OpenCode, Cursor, Gemini CLI, Zed |
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Klien berbicara MCP ke satu proses lokal; memory, indeks proyek, tugas, traces, klaim, dan dasbor membaca satu berkas SQLite" width="880">
+</p>
+
+"Eksperimental" berarti perintah dan keluarannya bisa berubah, dan belum ada
+benchmark independen. Inti tidak bergantung padanya.
+
+## Biaya yang dipakai
+
+Dua angka penting setiap sesi: yang disuntik ke konteks, dan yang berjalan di
+mesinmu.
+
+- Blok sesi dibatasi 2.600 karakter, sekitar 650 token.
+- Brief proyek di sini 623 karakter; indeks yang diringkasnya 21.479 karakter
+  dari 83 berkas.
+- Menyimpan prompt satu insert SQLite. Plugin OpenCode memakai satu worker Python
+  per sesi, jadi dua puluh prompt memakai 114 ms CPU, bukan 2.002 ms dari dua
+  puluh proses terpisah.
+- Tidak ada model embedding, dan tidak ada panggilan model untuk menyimpan atau
+  mencari catatan.
 
 ## Bedanya dengan alat ingatan obrolan
 
@@ -283,10 +304,12 @@ Apa yang diuji, diukur, dan masih terbuka: [docs/QA.md](docs/QA.md).
 
 ## Status
 
-Tahap awal. Ingatan, indeks proyek, tugas, traces, dasbor, coach, arena,
-blueprint, dan berita sudah jalan dan diuji. Arena belum dijalankan melawan
-optimizer skill lain, jadi tidak ada klaim perbandingan. Pakai ini kalau kamu
-ingin pekerjaan AI-mu diperiksa, bukan sebagai platform yang sudah selesai.
+Tahap awal. Intinya adalah ingatan, indeks proyek, tugas, traces, dasbor, dan
+halaman klaim; semuanya diuji di Linux, macOS, dan Windows. Coach, arena,
+optimize, blueprint, dan berita eksperimental dan ditandai begitu di CLI. Arena
+belum dijalankan melawan optimizer skill lain, jadi tidak ada klaim perbandingan.
+Pakai ini kalau kamu ingin pekerjaan AI-mu diperiksa, bukan sebagai platform yang
+sudah selesai.
 
 ## Lisensi
 
