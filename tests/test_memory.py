@@ -79,7 +79,8 @@ def main():
         s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
         proc = subprocess.Popen([sys.executable, "-I", str(HERE / "memory.py"), "serve",
                                  "--http", "--port", str(port)],
-                                text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+                                text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                env=dict(env, PYTHONUNBUFFERED="1"))
         try:
             started = False
             for _ in range(100):

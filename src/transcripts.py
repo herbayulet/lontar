@@ -25,32 +25,35 @@ def opencode_texts(db, project="", sessions=2, lines=8):
         return []
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
-    q = "select id, directory, title from session"
-    args = []
-    if project:
-        q += " where directory like ?"
-        args.append(f"{project.rstrip('/')}%")
-    q += " order by time_updated desc limit ?"
-    args.append(sessions)
-    out = []
-    for s in con.execute(q, args):
-        rows = con.execute(
-            "select m.data as md, p.data as pd from part p join message m on m.id=p.message_id "
-            "where p.session_id=? order by p.time_created desc limit ?", (s["id"], lines * 3)).fetchall()
-        picked = []
-        for r in reversed(rows):
-            m, p = json.loads(r["md"]), json.loads(r["pd"])
-            if p.get("type") != "text":
-                continue
-            text = (p.get("text") or "").strip().replace("\n", " ")
-            if not text:
-                continue
-            picked.append(f"{m.get('role', '?')}: {text[:200]}")
-            if len(picked) >= lines:
-                break
-        if picked:
-            out.append({"source": "opencode", "when": s["title"], "project": s["directory"], "lines": picked})
-    return out
+    try:
+        q = "select id, directory, title from session"
+        args = []
+        if project:
+            q += " where directory like ?"
+            args.append(f"{project.rstrip('/')}%")
+        q += " order by time_updated desc limit ?"
+        args.append(sessions)
+        out = []
+        for s in con.execute(q, args):
+            rows = con.execute(
+                "select m.data as md, p.data as pd from part p join message m on m.id=p.message_id "
+                "where p.session_id=? order by p.time_created desc limit ?", (s["id"], lines * 3)).fetchall()
+            picked = []
+            for r in reversed(rows):
+                m, p = json.loads(r["md"]), json.loads(r["pd"])
+                if p.get("type") != "text":
+                    continue
+                text = (p.get("text") or "").strip().replace("\n", " ")
+                if not text:
+                    continue
+                picked.append(f"{m.get('role', '?')}: {text[:200]}")
+                if len(picked) >= lines:
+                    break
+            if picked:
+                out.append({"source": "opencode", "when": s["title"], "project": s["directory"], "lines": picked})
+        return out
+    finally:
+        con.close()
 
 
 def read_tail(path, limit=262_144):

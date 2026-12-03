@@ -486,9 +486,9 @@ def serve_http(host="127.0.0.1", port=8765):
             pass
 
     srv = ThreadingHTTPServer((host, port), H)
-    print(f"Lontar HTTP di http://{host}:{port}/mcp")
-    print(f"token: {token}")
-    print("taruh token di header: Authorization: Bearer <token>")
+    print(f"Lontar HTTP di http://{host}:{port}/mcp", flush=True)
+    print(f"token: {token}", flush=True)
+    print("taruh token di header: Authorization: Bearer <token>", flush=True)
     srv.serve_forever()
 
 
