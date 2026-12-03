@@ -25,6 +25,8 @@ from pathlib import Path
 HOME = Path(os.environ.get("AGENT_HARNESS_HOME", Path.home() / ".agent-harness"))
 DB = HOME / "memory.db"
 MCP_VERSION = "2025-06-18"
+SUPPORTED_PROTOCOLS = (MCP_VERSION, "2025-11-25")
+SERVER_VERSION = "0.3.0"
 SCHEMA_VERSION = 2
 
 SCHEMA = """
@@ -456,6 +458,16 @@ TOOLS = [
          "required": ["project", "query"]}},
 ]
 
+READ_ONLY_TOOLS = {"recall", "read_note", "memory_status", "session_context",
+                   "read_last_chat", "project_brief", "project_search"}
+
+for _tool in TOOLS:
+    _read_only = _tool["name"] in READ_ONLY_TOOLS
+    _tool["annotations"] = {"readOnlyHint": _read_only,
+                            "destructiveHint": False,
+                            "idempotentHint": _read_only,
+                            "openWorldHint": False}
+
 # Nama lama tetap diterima supaya konfigurasi yang sudah ada tidak rusak.
 ALIASES = {
     "memory_add": "remember", "memory_search": "recall", "memory_get": "read_note",
@@ -542,10 +554,13 @@ def rpc(msg):
         return None
     try:
         if method == "initialize":
-            info = (msg.get("params") or {}).get("clientInfo") or {}
+            params = msg.get("params") or {}
+            info = params.get("clientInfo") or {}
             note_session(connect(), info.get("name", ""), info.get("version", ""), os.getcwd())
-            result = {"protocolVersion": MCP_VERSION, "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "lontar-memory", "version": "0.3.0"},
+            asked = params.get("protocolVersion")
+            result = {"protocolVersion": asked if asked in SUPPORTED_PROTOCOLS else MCP_VERSION,
+                      "capabilities": {"tools": {}},
+                      "serverInfo": {"name": "lontar-memory", "version": SERVER_VERSION},
                       "instructions": (
                           "Lontar is local project memory. When the user asks about previous "
                           "work, an earlier conversation, or what was decided, call "
@@ -558,7 +573,11 @@ def rpc(msg):
         elif method == "tools/call":
             p = msg.get("params") or {}
             touch_session(connect(), p.get("name", ""))
-            result = mcp_call(p.get("name", ""), p.get("arguments") or {})
+            try:
+                result = mcp_call(p.get("name", ""), p.get("arguments") or {})
+            except Exception as e:
+                result = {"content": [{"type": "text", "text": f"tool error: {e}"}],
+                          "isError": True}
         elif method == "ping":
             result = {}
         else:
