@@ -48,6 +48,22 @@ def main():
         r = run(["report"], proj, env, ok=False)
         assert "1 forced" in r.stdout, r.stdout
 
+        # bukti basi: file berubah setelah check lulus
+        proj2 = Path(d) / "proj2"
+        proj2.mkdir()
+        run(["add", "Hasil ada", "--check", "test -f out.txt"], proj2, env)
+        (proj2 / "out.txt").write_text("ok", encoding="utf-8")
+        run(["check"], proj2, env)
+        r = run(["report"], proj2, env, ok=True)
+        assert "0 stale" in r.stdout, r.stdout
+        (proj2 / "lain.txt").write_text("ubah", encoding="utf-8")
+        r = run(["report"], proj2, env, ok=False)
+        assert "1 stale" in r.stdout and "stale" in r.stdout, r.stdout
+        r = run(["list"], proj2, env)
+        assert "[stale]" in r.stdout, r.stdout
+        run(["check"], proj2, env)
+        r = run(["report"], proj2, env, ok=True)
+        assert "0 stale" in r.stdout, r.stdout
     print("selftest tugas lulus")
 
 

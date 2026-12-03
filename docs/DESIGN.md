@@ -22,3 +22,5 @@ Lontar is a local control plane, not a model and not a chat client.
 
 A model can claim success. A check cannot. Every claim in this project should be
 reproducible by a command that exits 0 or 1, and every comparison by `arena.json`.
+Each pass stores a fingerprint of the project; after files change, the pass is
+`stale` and `report` fails until the check runs again.
