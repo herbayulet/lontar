@@ -17,7 +17,7 @@ usage:
 
 Lokasi basis data: $AGENT_HARNESS_HOME/memory.db, bawaan ~/.agent-harness/memory.db
 """
-import argparse, hashlib, json, os, secrets, sqlite3, sys, threading
+import argparse, hashlib, json, os, secrets, socketserver, sqlite3, sys, threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -440,6 +440,16 @@ def get_token(create=True):
     return t
 
 
+class _Server(ThreadingHTTPServer):
+    """HTTPServer tanpa getfqdn(). Reverse DNS bisa menggantung saat offline."""
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = host
+        self.server_port = port
+
+
 def serve_http(host="127.0.0.1", port=8765):
     """MCP Streamable HTTP: POST /mcp dengan JSON-RPC, balasan application/json.
 
@@ -485,7 +495,7 @@ def serve_http(host="127.0.0.1", port=8765):
         def log_message(self, *a):
             pass
 
-    srv = ThreadingHTTPServer((host, port), H)
+    srv = _Server((host, port), H)
     print(f"Lontar HTTP di http://{host}:{port}/mcp", flush=True)
     print(f"token: {token}", flush=True)
     print("taruh token di header: Authorization: Bearer <token>", flush=True)

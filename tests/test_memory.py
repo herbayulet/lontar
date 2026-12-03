@@ -2,7 +2,7 @@
 
 usage: python3 -I harness/test_memory.py
 """
-import importlib.util, json, os, signal, subprocess, sys, tempfile
+import importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "src"
@@ -77,10 +77,10 @@ def main():
         # HTTP: tanpa token ditolak, dengan token menjawab
         import socket, time, urllib.request
         s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
-        proc = subprocess.Popen([sys.executable, "-I", "-u", "-X", "faulthandler", str(HERE / "memory.py"),
+        proc = subprocess.Popen([sys.executable, "-I", "-u", str(HERE / "memory.py"),
                                  "serve", "--http", "--port", str(port)],
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                env=dict(env, PYTHONUNBUFFERED="1", PYTHONFAULTHANDLER="1"))
+                                env=env)
         try:
             started = False
             for _ in range(100):
@@ -93,11 +93,7 @@ def main():
                 except OSError:
                     time.sleep(0.1)
             if not started:
-                try:
-                    signal.SIGABRT
-                    proc.send_signal(signal.SIGABRT)
-                except Exception:
-                    proc.terminate()
+                proc.terminate()
                 proc.wait(timeout=10)
                 out = proc.stdout.read() if proc.stdout else ""
                 err = proc.stderr.read() if proc.stderr else ""
