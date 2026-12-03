@@ -1,7 +1,7 @@
 # Claims
 
 Every claim in the README that a machine can check has a command here. Run them
-all with `python3 src/claims.py`. Exit code 0 means all six still hold; a failing
+all with `python3 src/claims.py`. Exit code 0 means all nine still hold; a failing
 one prints which claim broke.
 
 | Klaim | Perintah |
