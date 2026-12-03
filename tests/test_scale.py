@@ -52,6 +52,7 @@ def main():
         assert second < 15, f"indeks ulang terlalu lama: {second:.1f}s"
         assert search < 5, f"pencarian terlalu lama: {search:.1f}s"
         assert db_mb < 30, f"database indeks terlalu besar: {db_mb:.1f} MB"
+        con.close()
         print(f"indeks {first:.2f}s, ulang {second:.2f}s, cari {search:.2f}s, db {db_mb:.1f} MB")
     print("selftest skala lulus")
 

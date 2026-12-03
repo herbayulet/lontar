@@ -64,7 +64,9 @@ def main():
         (p / "server.pem").write_text("private\n", encoding="utf-8")
         (p / "big.txt").write_text("x" * 10, encoding="utf-8")
         proj.index(p, force=True, quiet=True)
-        rows = {r["path"] for r in proj.connect(p).execute("select path from files")}
+        pc = proj.connect(p)
+        rows = {r["path"] for r in pc.execute("select path from files")}
+        pc.close()
         assert "app.py" in rows
         assert ".env" not in rows and "server.pem" not in rows, rows
         assert not any(x.startswith(".claude/") for x in rows), rows
