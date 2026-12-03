@@ -46,9 +46,12 @@ td.id, td.st { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
 .st.open { color:var(--bad); } .st.manual { color:var(--dim); }
 .ev { color:var(--dim); font:.8125rem/1.5 var(--mono); overflow-wrap:anywhere; }
 .note { padding:.9rem 0; border-bottom:1px solid var(--line); }
-.note h3 { font:600 1rem/1.4 var(--sans); margin:0; }
-.note .meta { color:var(--dim); font:.8125rem var(--mono); margin:.15rem 0 .35rem; }
-.note p { color:var(--dim); margin:0; }
+.note summary { cursor:pointer; font:600 1rem/1.4 var(--sans); }
+.note summary::marker { color:var(--copper); }
+.note .meta { display:block; color:var(--dim); font:.8125rem var(--mono); margin:.15rem 0 .35rem; font-weight:400; }
+.note .body { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.9375rem; margin:.5rem 0 .25rem; }
+#q { width:100%; margin:0 0 1rem; padding:.6rem .75rem; border:1px solid var(--line);
+     border-radius:6px; background:transparent; color:var(--fg); font:inherit; }
 .empty { color:var(--dim); margin:0; }
 code { font-family:var(--mono); font-size:.9em; }
 @media (max-width: 40rem) {
@@ -81,7 +84,7 @@ def load_tasks():
     return out
 
 
-def load_notes(limit=20):
+def load_notes(limit=500):
     db = HOME / "memory.db"
     if not db.exists():
         return []
@@ -89,6 +92,7 @@ def load_notes(limit=20):
     con.row_factory = sqlite3.Row
     rows = con.execute("select title,body,project,visibility,created_at from notes order by id desc limit ?",
                        (limit,)).fetchall()
+    con.close()
     return [dict(r) for r in rows]
 
 
@@ -138,15 +142,27 @@ def build(project=""):
         parts.append("</tbody></table>")
     parts.append("</section>")
 
-    parts.append("<section><h2>Recent notes</h2>")
+    parts.append(f"<section><h2>Notes ({len(notes)})</h2>")
+    parts.append('<input id="q" type="search" placeholder="Cari catatan..." aria-label="Cari catatan">')
     if not notes:
         parts.append('<p class="empty">No notes yet.</p>')
     for n in notes:
         vis = "" if n["visibility"] == "private" else " / public"
-        parts.append(f'<article class="note"><h3>{esc(n["title"])}</h3>'
-                     f'<p class="meta">{esc(n["project"] or "no project")} / {esc(n["created_at"][:10])}{vis}</p>'
-                     f'<p>{esc(n["body"][:180])}</p></article>')
+        meta = f'{n["project"] or "no project"} / {n["created_at"][:10]}{vis}'
+        blob = f'{n["title"]} {n["body"]} {n["project"]}'.lower()
+        parts.append(f'<details class="note" data-text="{esc(blob)}">'
+                     f'<summary>{esc(n["title"])}<span class="meta">{esc(meta)}</span></summary>'
+                     f'<div class="body">{esc(n["body"])}</div></details>')
     parts.append("</section>")
+    parts.append("""<script>
+const q = document.getElementById('q');
+if (q) q.addEventListener('input', () => {
+  const v = q.value.toLowerCase();
+  for (const d of document.querySelectorAll('details.note')) {
+    d.style.display = d.dataset.text.includes(v) ? '' : 'none';
+  }
+});
+</script>""")
 
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8">
