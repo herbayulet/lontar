@@ -13,7 +13,7 @@ def fill(d):
         t = p.read_text(encoding="utf-8")
         for _code, (_title, sections) in bp.DOCS.items():
             for s in sections:
-                t = t.replace(f"## {s}\n\n- \n", f"## {s}\n\n- isi bagian ini\n")
+                t = t.replace(f"## {s}\n\n- \n", f"## {s}\n\n- keputusan untuk bagian ini ditulis lengkap dengan alasan dan batasnya\n")
         p.write_text(t, encoding="utf-8")
 
 
@@ -28,7 +28,17 @@ def main():
         missing, empty = bp.check(d)
         assert not missing and not empty, (missing[:3], empty[:3])
 
+        # Pengisi kosong tidak boleh dianggap selesai.
         brd = Path(d) / "BRD.md"
+        sentence = "keputusan untuk bagian ini ditulis lengkap dengan alasan dan batasnya"
+        brd.write_text(brd.read_text(encoding="utf-8").replace(sentence, "todo", 1), encoding="utf-8")
+        missing, empty = bp.check(d)
+        assert any("belum berisi kalimat" in e for e in empty), empty
+        brd.write_text(brd.read_text(encoding="utf-8").replace("todo", sentence), encoding="utf-8")
+        missing, empty = bp.check(d)
+        assert not missing and not empty, (missing[:3], empty[:3])
+
+        # Bagian yang hilang tetap terdeteksi.
         brd.write_text(brd.read_text(encoding="utf-8").replace("## Kriteria sukses", "## Sukses"), encoding="utf-8")
         missing, empty = bp.check(d)
         assert any("Kriteria sukses" in e for e in empty), empty
