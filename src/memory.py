@@ -88,9 +88,15 @@ def connect(path=DB):
         except OSError:
             pass
     con.row_factory = sqlite3.Row
-    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA busy_timeout=5000")
+    try:
+        mode = con.execute("PRAGMA journal_mode").fetchone()[0]
+        if str(mode).lower() != "wal":
+            con.execute("PRAGMA journal_mode=WAL")
+    except sqlite3.OperationalError:
+        # Proses lain sedang memegang kunci; mode lama tetap sah.
+        pass
     con.execute("PRAGMA synchronous=NORMAL")
-    con.execute("PRAGMA busy_timeout=3000")
     con.executescript(SCHEMA)
     return con
 

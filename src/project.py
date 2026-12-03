@@ -171,6 +171,7 @@ def index(project, force=False, quiet=False):
                 (datetime.now(timezone.utc).isoformat(timespec="seconds"),))
     con.commit()
     total = con.execute("select count(*) from files").fetchone()[0]
+    con.close()
     if not quiet:
         print(f"index {root}: {total} files, {changed} updated, {len(gone)} removed")
     return total, changed
@@ -179,15 +180,18 @@ def index(project, force=False, quiet=False):
 def maybe_refresh(project):
     """Segarkan kalau ada berkas berubah sejak indeks terakhir. Murah, tanpa penjadwal."""
     con = connect(project)
-    row = con.execute("select v from meta where k='last_index'").fetchone()
-    if not row:
-        return index(project, quiet=True)
-    last = datetime.fromisoformat(row["v"]).timestamp()
-    root = Path(project).resolve()
-    for _p, st in iter_files(root):
-        if st.st_mtime > last:
+    try:
+        row = con.execute("select v from meta where k='last_index'").fetchone()
+        if not row:
             return index(project, quiet=True)
-    return None
+        last = datetime.fromisoformat(row["v"]).timestamp()
+        root = Path(project).resolve()
+        for _p, st in iter_files(root):
+            if st.st_mtime > last:
+                return index(project, quiet=True)
+        return None
+    finally:
+        con.close()
 
 
 def search(project, q, limit=8):
@@ -205,6 +209,8 @@ def search(project, q, limit=8):
         rows = con.execute("select path,kind,symbols,headings,summary from files "
                            "where path like ? or summary like ? limit ?",
                            (f"%{q}%", f"%{q}%", limit)).fetchall()
+    finally:
+        con.close()
     return rows
 
 
@@ -230,6 +236,7 @@ def brief(project):
     index(root, quiet=True)
     con = connect(root)
     rows = con.execute("select * from files").fetchall()
+    con.close()
     if not rows:
         return f"# {root.name}\n\nNo text files to index."
     kinds = {}
@@ -316,6 +323,7 @@ def main():
         con = connect(a.project)
         n = con.execute("select count(*) from files").fetchone()[0]
         last = con.execute("select v from meta where k='last_index'").fetchone()
+        con.close()
         print(f"{n} files, last index {last['v'] if last else 'never'}")
     else:
         sys.exit(__doc__)
