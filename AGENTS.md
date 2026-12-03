@@ -9,20 +9,20 @@ instead of guessing.
 
 ## If the user asks you to install Lontar
 
-1. Check what is available: `node --version`, `python3 --version` (Windows:
-   `python --version` or `py -3 --version`), and `npm view lontar version`.
-2. Prefer the npm path when Node exists **and the package resolves**:
+1. Check what is available: `python3 --version` (Windows: `python --version` or
+   `py -3 --version`), `node --version`, and `npm view lontar version`.
+2. With Python 3.10+, use the script for the OS:
+   - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh`
+   - Windows: `irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex`
+3. Without Python, download a binary from
+   https://github.com/herbayulet/lontar/releases and run
+   `lontar-<os> install --claude` or `install --opencode`.
+4. npm is optional and may not be published. Use it only when
+   `npm view lontar version` succeeds:
    ```bash
    npx lontar install --opencode     # OpenCode
    npx lontar install --claude       # Claude Desktop
    ```
-   If `npm view lontar version` fails, do not use npx; go to step 3.
-3. Else, with Python 3.10+:
-   - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh`
-   - Windows: `irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex`
-4. Else, download a binary from
-   https://github.com/herbayulet/lontar/releases and run
-   `lontar-<os> install --claude` or `install --opencode`.
 
 Never use `sudo`. Never write outside the user's home directory. The installer
 backs up any client config before editing it.

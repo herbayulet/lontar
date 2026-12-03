@@ -33,6 +33,23 @@ Hanya pustaka bawaan Python. Windows, macOS, Linux. Tanpa cloud, tanpa akun, tan
 
 ## Mulai cepat
 
+macOS / Linux, dengan Python 3.10+:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
+```
+
+Windows, PowerShell dengan Python 3.10+:
+
+```powershell
+irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
+```
+
+Tanpa Python? Unduh binary dari [Releases](https://github.com/herbayulet/lontar/releases):
+`lontar-windows.exe`, `lontar-macos`, atau `lontar-linux`.
+
+Dari source:
+
 ```bash
 git clone https://github.com/herbayulet/lontar
 cd lontar
@@ -42,7 +59,10 @@ python3 src/project.py brief --project .
 python3 src/demo.py --fast
 ```
 
-Di Windows pakai `python`, bukan `python3`.
+Di Windows pakai `python`, bukan `python3`. Paket npm sudah disiapkan tetapi belum
+diterbitkan; gunakan salah satu jalur di atas.
+
+Semua jalur pemasangan, uninstall, dan masalah umum: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Kenapa bukan sekadar ingatan obrolan
 

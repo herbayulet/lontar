@@ -4,9 +4,9 @@ Lontar is local: no account, no cloud. Pick one path.
 
 | You are | Windows | macOS / Linux |
 |---|---|---|
-| Use OpenCode, have Node | `npx lontar install --opencode` | same |
 | Have Python 3.10+ | `irm .../install.ps1 \| iex` | `curl .../install.sh \| sh` |
 | No Python, no Node | download `lontar-windows.exe` from Releases | download `lontar-macos` or `lontar-linux` |
+| Have Node (optional) | `npx lontar install --opencode` | same |
 
 All data lives in `~/.agent-harness` (Windows: `%USERPROFILE%\.agent-harness`).
 
@@ -26,7 +26,9 @@ Web chat cannot do this: ChatGPT, Claude web, and Gemini web have no access to
 your filesystem. For those, install locally first, then the desktop app or CLI
 agent can use it.
 
-## One command with npm (all systems)
+## Optional: npm
+
+The package is prepared but not published yet. When it is available:
 
 ```bash
 npx lontar install --opencode     # OpenCode: MCP entry + hook plugin

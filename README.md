@@ -51,18 +51,22 @@ Python standard library only. Windows, macOS, Linux. No cloud, no account, no AP
 
 ## Quick start
 
+macOS / Linux, with Python 3.10+:
+
 ```bash
-npx lontar install --opencode   # writes the MCP entry and the hook plugin
+curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
 ```
 
-Then reopen OpenCode. On the next session it injects a short project context and
-records your prompt locally, with no model call.
+Windows, PowerShell with Python 3.10+:
 
-All install paths, uninstall, and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
-No Node? There is a one-line script for Windows, macOS, and Linux, plus a
-Python-free binary release.
+```powershell
+irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
+```
 
-Python only, without npm:
+No Python? Download a binary from [Releases](https://github.com/herbayulet/lontar/releases):
+`lontar-windows.exe`, `lontar-macos`, or `lontar-linux`.
+
+From source:
 
 ```bash
 git clone https://github.com/herbayulet/lontar
@@ -73,7 +77,10 @@ python3 src/project.py brief --project .
 python3 src/demo.py --fast
 ```
 
-Windows: `python` instead of `python3`.
+Windows: `python` instead of `python3`. The npm package is prepared but not
+published yet; use one of the paths above.
+
+All install paths, uninstall, and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Why not just chat memory
 
