@@ -27,6 +27,12 @@ def main():
     assert r.returncode == 0, r.stderr
     for _, claim, _ in claims.CLAIMS:
         assert claim in r.stdout, claim
+
+    # docs/CLAIMS.md tidak boleh melenceng dari daftar yang dijalankan.
+    generated = [x for x in r.stdout.splitlines() if x.startswith("| ") and "---" not in x][1:]
+    documented = [x for x in (ROOT / "docs" / "CLAIMS.md").read_text(encoding="utf-8").splitlines()
+                  if x.startswith("| ") and "---" not in x][1:]
+    assert generated == documented, (generated, documented)
     print("selftest klaim lulus")
 
 
