@@ -131,6 +131,21 @@ not prove the work is correct. Each pass stores a fingerprint of the project
 (paths, sizes, mtimes); when files change, the pass is marked `stale` and `report`
 fails until you run `check` again.
 
+## Failure traces
+
+Every machine check writes one row: task, agent, model, skill, command, pass or
+fail, evidence. No model grades anything; the label is the exit code.
+
+```bash
+python3 src/traces.py stats     # pass/fail per agent or skill
+python3 src/traces.py list --only fail
+python3 src/traces.py export --out dataset.jsonl
+```
+
+`tasks.py add --agent producer --model qwen3:8b --skill playbook` attaches those
+fields so traces can be grouped. This is the raw material for skill promotion and
+for fine-tuning datasets; it is not a model and does not train one.
+
 ## Skill training
 
 <p align="center">
