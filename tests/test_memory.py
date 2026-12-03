@@ -2,7 +2,7 @@
 
 usage: python3 -I harness/test_memory.py
 """
-import importlib.util, json, os, subprocess, sys, tempfile
+import importlib.util, json, os, signal, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "src"
@@ -80,7 +80,7 @@ def main():
         proc = subprocess.Popen([sys.executable, "-I", str(HERE / "memory.py"), "serve",
                                  "--http", "--port", str(port)],
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                env=dict(env, PYTHONUNBUFFERED="1"))
+                                env=dict(env, PYTHONUNBUFFERED="1", PYTHONFAULTHANDLER="1"))
         try:
             started = False
             for _ in range(100):
@@ -93,12 +93,16 @@ def main():
                 except OSError:
                     time.sleep(0.1)
             if not started:
-                proc.terminate()
+                try:
+                    signal.SIGABRT
+                    proc.send_signal(signal.SIGABRT)
+                except Exception:
+                    proc.terminate()
                 proc.wait(timeout=10)
                 out = proc.stdout.read() if proc.stdout else ""
                 err = proc.stderr.read() if proc.stderr else ""
                 raise AssertionError(f"server HTTP tidak siap di port {port}"
-                                     f"\nstdout: {out[-500:]}\nstderr: {err[-500:]}")
+                                     f"\nstdout: {out[-600:]}\nstderr: {err[-1200:]}")
             token = (home / "http_token").read_text(encoding="utf-8").strip()
             body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}).encode()
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
