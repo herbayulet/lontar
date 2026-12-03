@@ -1,5 +1,5 @@
 """Tes batas keamanan dan data. usage: python3 -I tests/test_security.py"""
-import importlib.util, json, os, sqlite3, stat, sys, tempfile
+import importlib.util, json, os, sqlite3, stat, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "src"
@@ -53,12 +53,31 @@ def main():
         assert "supersecret123" not in tr["evidence"], dict(tr)
         assert "abcdef1234567890" not in tr["check_cmd"], dict(tr)
 
+        # Catatan yang ditulis agen juga disensor: rahasia tidak boleh tersimpan.
+        mem.put(con, "password=hunter2secret", title="api_key=abcdef123456789")
+        note = con.execute("select title, body from notes order by id desc limit 1").fetchone()
+        assert "hunter2secret" not in note["body"] and "abcdef123456789" not in note["title"], dict(note)
+
         # --- privasi ekspor
         mem.put(con, "publik", visibility="public")
         mem.put(con, "privat", visibility="private")
         n_export, md, _ = mem.export(con, d / "exp")
         text = md.read_text(encoding="utf-8")
         assert n_export == 1 and "privat" not in text and "publik" in text
+
+        # Bukti check di penyimpanan tugas ikut disensor, bukan hanya di traces.
+        proj = d / "taskproj"
+        proj.mkdir()
+        (proj / "marker.txt").write_text("ada", encoding="utf-8")
+        env = dict(os.environ, AGENT_HARNESS_HOME=str(home))
+        run = lambda *a: subprocess.run([sys.executable, str(HERE / "tasks.py"), *a],
+                                        cwd=proj, env=env, text=True, capture_output=True)
+        assert run("add", "cek rahasia", "--project", str(proj),
+                   "--check", "echo token=supersecret999").returncode == 0
+        assert run("check", "--project", str(proj)).returncode == 0
+        saved = json.loads(next((home / "projects").glob("*/tasks.json")).read_text(encoding="utf-8"))
+        evidence = saved["tasks"][0]["evidence"]
+        assert "supersecret999" not in evidence and "[REDACTED]" in evidence, evidence
 
         # kueri FTS rusak tidak boleh melempar exception
         assert mem.search(con, '"tidak seimbang') == []
