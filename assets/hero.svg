@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-label="Lontar: work that proves itself">
+  <rect width="1100" height="420" rx="18" fill="#0f1115"/>
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <g transform="translate(48 42)">
+      <rect x="0" y="0" width="44" height="50" rx="5" fill="#e0a15c" opacity="0.16"/>
+      <rect x="5" y="5" width="34" height="40" rx="3" fill="none" stroke="#e0a15c" stroke-width="2"/>
+      <path d="M13 16h18M13 24h18M13 32h11" stroke="#e0a15c" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <text x="112" y="80" font-size="46" font-weight="600" letter-spacing="6" fill="#f2f3f7">LONTAR</text>
+    <text x="48" y="140" font-size="21" fill="#e6e8ee">Work that proves itself.</text>
+    <text x="48" y="176" font-size="14" fill="#98a0b3">One local record your AI assistants share. A task closes only when a command exits 0.</text>
+
+    <g font-size="13">
+      <rect x="48" y="222" width="320" height="140" rx="12" fill="#171a21" stroke="#2b3140"/>
+      <text x="72" y="256" font-size="12" fill="#98a0b3">01  REMEMBER</text>
+      <text x="72" y="288" fill="#e6e8ee">Decisions, checks, and a map</text>
+      <text x="72" y="310" fill="#e6e8ee">of the project in one file.</text>
+
+      <rect x="390" y="222" width="320" height="140" rx="12" fill="#171a21" stroke="#2b3140"/>
+      <text x="414" y="256" font-size="12" fill="#98a0b3">02  CHECK</text>
+      <text x="414" y="288" fill="#e6e8ee">Every task is tied to a</text>
+      <text x="414" y="310" fill="#e6e8ee">command you can run again.</text>
+
+      <rect x="732" y="222" width="320" height="140" rx="12" fill="#171a21" stroke="#e0a15c"/>
+      <text x="756" y="256" font-size="12" fill="#e0a15c">03  PROVE</text>
+      <text x="756" y="288" fill="#e6e8ee">A pass stores a fingerprint.</text>
+      <text x="756" y="310" fill="#e6e8ee">Change a file and it goes stale.</text>
+    </g>
+
+    <path d="M368 292h22M710 292h22" stroke="#e0a15c" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

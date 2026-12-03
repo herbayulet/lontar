@@ -30,7 +30,8 @@ CSS = """
 body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 var(--sans); }
 main { max-width:52rem; margin:0 auto; padding:3rem 1.25rem 5rem; }
 header { border-bottom:1px solid var(--copper); padding-bottom:1.5rem; margin-bottom:2.5rem; }
-h1 { font:600 2rem/1.1 var(--serif); margin:0 0 .35rem; letter-spacing:-.01em; }
+h1 { display:flex; align-items:center; gap:.6rem; font:600 2rem/1.1 var(--serif); margin:0 0 .35rem; letter-spacing:-.01em; }
+.mark { width:1.5rem; height:1.7rem; flex:none; }
 .built { color:var(--dim); font:.8125rem var(--mono); margin:0; }
 .verdict { font:600 1.375rem/1.3 var(--serif); margin:1.5rem 0 .25rem; }
 .verdict.ok { color:var(--ok); } .verdict.bad { color:var(--bad); } .verdict.warn { color:var(--warn); }
@@ -42,8 +43,11 @@ caption { text-align:left; font:600 1rem var(--serif); padding:0 0 .5rem; }
 th, td { text-align:left; padding:.6rem .75rem .6rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
 th { color:var(--dim); font:600 .75rem var(--sans); letter-spacing:.04em; }
 td.id, td.st { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
-.st.passed, .st.done { color:var(--ok); } .st.forced { color:var(--warn); }
-.st.open { color:var(--bad); } .st.manual { color:var(--dim); }
+.st { display:inline-block; padding:.05rem .55rem; border-radius:999px; font-size:.75rem; }
+.st.passed, .st.done { color:var(--ok); background:rgba(47,111,94,.14); }
+.st.forced { color:var(--warn); background:rgba(224,161,92,.16); }
+.st.open { color:var(--bad); background:rgba(168,65,47,.13); }
+.st.manual { color:var(--dim); background:rgba(91,99,118,.13); }
 .ev { color:var(--dim); font:.8125rem/1.5 var(--mono); overflow-wrap:anywhere; }
 .note { padding:.9rem 0; border-bottom:1px solid var(--line); }
 .note summary { cursor:pointer; font:600 1rem/1.4 var(--sans); }
@@ -54,6 +58,8 @@ td.id, td.st { font-family:var(--mono); font-size:.875rem; white-space:nowrap; }
      border-radius:6px; background:transparent; color:var(--fg); font:inherit; }
 .empty { color:var(--dim); margin:0; }
 code { font-family:var(--mono); font-size:.9em; }
+footer { color:var(--dim); font:.8125rem var(--mono); border-top:1px solid var(--line);
+         margin-top:4rem; padding-top:1rem; }
 @media (max-width: 40rem) {
   thead { position:absolute; left:-9999px; }
   tr { display:block; padding:.7rem 0; border-bottom:1px solid var(--line); }
@@ -65,6 +71,21 @@ code { font-family:var(--mono); font-size:.9em; }
 
 def esc(x):
     return html.escape(str(x or ""))
+
+
+def short_path(path):
+    """Tampilkan folder rumah sebagai ~ supaya jalur tidak memenuhi layar."""
+    text = str(path or "")
+    home = str(Path.home())
+    return ("~" + text[len(home):]) if text.startswith(home) else text
+
+
+def human_slug(slug):
+    """Slug penyimpanan berakhir dengan hash; buang dan rapikan untuk dibaca."""
+    parts = str(slug).split("-")
+    if parts and len(parts[-1]) == 6 and all(c in "0123456789abcdef" for c in parts[-1]):
+        parts = parts[:-1]
+    return " ".join(parts).capitalize() or "Project"
 
 
 def load_tasks():
@@ -113,7 +134,11 @@ def build(project=""):
     else:
         verdict, tone = f"All {done} checks passed.", "ok"
     built = datetime.now().strftime("%d %b %Y, %H:%M")
-    parts = [f'<header><h1>Lontar</h1><p class="built">Built {esc(built)}</p>'
+    mark = ('<svg class="mark" viewBox="0 0 44 50" aria-hidden="true">'
+            '<rect x="0" y="0" width="44" height="50" rx="5" fill="#e0a15c" opacity=".16"/>'
+            '<rect x="5" y="5" width="34" height="40" rx="3" fill="none" stroke="#e0a15c" stroke-width="2"/>'
+            '<path d="M13 16h18M13 24h18M13 32h11" stroke="#e0a15c" stroke-width="2" stroke-linecap="round"/></svg>')
+    parts = [f'<header><h1>{mark}Lontar</h1><p class="built">Built {esc(built)}</p>'
              f'<p class="verdict {tone}">{esc(verdict)}</p>'
              f'<p class="counts">{done} passed, {forced} forced, {open_} open.</p></header>',
              '<section><h2>Tasks</h2>']
@@ -123,9 +148,9 @@ def build(project=""):
                      '<code>tasks.py add "title" --check "command"</code>.</p>')
     for p in projects:
         if not p["tasks"]:
-            parts.append(f'<p class="empty">{esc(p["slug"])} has no tasks yet.</p>')
+            parts.append(f'<p class="empty">{esc(human_slug(p["slug"]))} has no tasks yet.</p>')
             continue
-        parts.append(f'<table><caption>{esc(p["slug"])}</caption>'
+        parts.append(f'<table><caption>{esc(human_slug(p["slug"]))}</caption>'
                      '<thead><tr><th>#</th><th>Status</th><th>Task</th><th>Evidence</th></tr></thead><tbody>')
         for t in p["tasks"]:
             st = t["status"]
@@ -148,12 +173,15 @@ def build(project=""):
         parts.append('<p class="empty">No notes yet.</p>')
     for n in notes:
         vis = "" if n["visibility"] == "private" else " / public"
-        meta = f'{n["project"] or "no project"} / {n["created_at"][:10]}{vis}'
+        where = short_path(n["project"])
+        where = where if where not in ("", ".") else "this folder"
+        meta = f'{where} / {n["created_at"][:10]}{vis}'
         blob = f'{n["title"]} {n["body"]} {n["project"]}'.lower()
         parts.append(f'<details class="note" data-text="{esc(blob)}">'
                      f'<summary>{esc(n["title"])}<span class="meta">{esc(meta)}</span></summary>'
                      f'<div class="body">{esc(n["body"])}</div></details>')
     parts.append("</section>")
+    parts.append('<footer>Local only: one SQLite file and this page. No account, no telemetry.</footer>')
     parts.append("""<script>
 const q = document.getElementById('q');
 if (q) q.addEventListener('input', () => {

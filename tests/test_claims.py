@@ -33,6 +33,13 @@ def main():
     documented = [x for x in (ROOT / "docs" / "CLAIMS.md").read_text(encoding="utf-8").splitlines()
                   if x.startswith("| ") and "---" not in x][1:]
     assert generated == documented, (generated, documented)
+    # Gambar lokal di README harus ada; tautan putus membuat halaman terlihat rusak.
+    for readme in ("README.md", "README.id.md"):
+        text = (ROOT / readme).read_text(encoding="utf-8")
+        for part in text.split('src="')[1:]:
+            path = part.split('"', 1)[0]
+            if path.startswith("assets/"):
+                assert (ROOT / path).exists(), f"{readme}: {path} tidak ada"
     print("selftest klaim lulus")
 
 
