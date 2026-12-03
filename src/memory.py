@@ -226,8 +226,8 @@ def record_trace(con, project="", task_id=0, title="", check_cmd="", ok=False,
     cur = con.execute(
         "insert into traces(project,task_id,title,agent,model,skill,check_cmd,ok,evidence,created_at)"
         " values(?,?,?,?,?,?,?,?,?,?)",
-        (str(project), int(task_id), title[:200], agent[:80], model[:80], skill[:120],
-         check_cmd[:500], 1 if ok else 0, evidence[:500], now()))
+        (str(project), int(task_id), redact(title)[:200], agent[:80], model[:80], skill[:120],
+         redact(check_cmd)[:500], 1 if ok else 0, redact(evidence)[:500], now()))
     con.execute("delete from traces where id <= (select max(id) - ? from traces)", (keep,))
     con.commit()
     return cur.lastrowid
@@ -254,13 +254,13 @@ def begin_text(con, project="", notes=5, chat_lines=6, max_chars=2400):
                        (notes,)).fetchall()
     if rows:
         lines.append("recent notes:")
-        lines += [f"#{r['id']} {r['created_at'][:10]} {r['title']}" for r in rows]
+        lines += [f"#{r['id']} {r['created_at'][:10]} {redact(r['title'])}" for r in rows]
     else:
         lines.append("recent notes: none")
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import transcripts
-        chat = transcripts.digest(transcripts.recall(project, sessions=1, lines=chat_lines))
+        chat = redact(transcripts.digest(transcripts.recall(project, sessions=1, lines=chat_lines)))
         if chat:
             lines += ["last readable chat:", chat[:900]]
     except Exception:
@@ -434,11 +434,11 @@ def mcp_call(name, args):
                  f"cwd: {s.get('cwd') or '-'}",
                  f"session started: {s.get('started_at') or '-'}",
                  "", "catatan terakhir:"]
-        lines += [f"#{r['id']} {r['title']}" for r in rows] or ["(kosong)"]
+        lines += [f"#{r['id']} {redact(r['title'])}" for r in rows] or ["(kosong)"]
         try:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import transcripts
-            recent = transcripts.digest(transcripts.recall(s.get("cwd") or os.getcwd(), sessions=1, lines=6))
+            recent = redact(transcripts.digest(transcripts.recall(s.get("cwd") or os.getcwd(), sessions=1, lines=6)))
             if recent:
                 lines += ["", "transkrip terakhir yang bisa dibaca:", recent[:1200]]
         except Exception:

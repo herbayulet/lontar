@@ -122,6 +122,9 @@ def iter_files(root):
     for p in root.rglob("*"):
         if any(part in SKIP_DIRS for part in p.parts):
             continue
+        if p.is_symlink():
+            # Jangan ikuti symlink: bisa membaca berkas di luar folder yang diizinkan.
+            continue
         if not p.is_file():
             continue
         if p.name.startswith(".env") or p.suffix.lower() in {".pem", ".key", ".p12", ".pfx"}:

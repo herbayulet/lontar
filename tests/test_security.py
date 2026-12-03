@@ -45,6 +45,14 @@ def main():
         assert "supersecret123" not in stored and "abcdef123456" not in stored, stored
         assert "ghp_ABCDEF" not in stored and "[REDACTED]" in stored, stored
 
+        # Bukti check juga disensor sebelum masuk traces
+        mem.record_trace(con, project="/tmp/p", task_id=1, title="cek",
+                         check_cmd="curl -H 'Authorization: Bearer abcdef1234567890'",
+                         ok=False, evidence="token=supersecret123")
+        tr = con.execute("select * from traces order by id desc limit 1").fetchone()
+        assert "supersecret123" not in tr["evidence"], dict(tr)
+        assert "abcdef1234567890" not in tr["check_cmd"], dict(tr)
+
         # --- privasi ekspor
         mem.put(con, "publik", visibility="public")
         mem.put(con, "privat", visibility="private")
@@ -71,12 +79,22 @@ def main():
         (p / ".env").write_text("TOKEN=abc\n", encoding="utf-8")
         (p / "server.pem").write_text("private\n", encoding="utf-8")
         (p / "big.txt").write_text("x" * 10, encoding="utf-8")
+        outside = d / "outside"
+        outside.mkdir()
+        (outside / "secret.txt").write_text("token=LUAR\n", encoding="utf-8")
+        have_link = True
+        try:
+            (p / "link.txt").symlink_to(outside / "secret.txt")
+        except OSError:
+            have_link = False
         proj.index(p, force=True, quiet=True)
         pc = proj.connect(p)
         rows = {r["path"] for r in pc.execute("select path from files")}
         pc.close()
         assert "app.py" in rows
         assert ".env" not in rows and "server.pem" not in rows, rows
+        if have_link:
+            assert "link.txt" not in rows, "symlink bocor ke luar folder"
         assert not any(x.startswith(".claude/") for x in rows), rows
 
         # --- allow: proyek tetangga dengan awalan sama ditolak
