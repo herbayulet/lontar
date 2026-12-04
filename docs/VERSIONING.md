@@ -24,8 +24,9 @@ gap is explainable.
    version bump.
 2. New behavior: bump the minor version (`0.4.0` → `0.5.0`). Fixes only: bump
    the patch (`0.4.0` → `0.4.1`). Breaking change before 1.0: bump the minor.
-3. `package.json`, `SERVER_VERSION`, and the top `##` heading in `CHANGELOG.md`
-   must match. `tests/test_mcp.py` fails if they do not.
+3. `package.json`, `SERVER_VERSION`, `packaging/mcpb/manifest.json`, and the top
+   `##` heading in `CHANGELOG.md` must match. `tests/test_mcp.py` and
+   `tests/test_mcpb.py` fail if they do not.
 4. Never rebuild or move a published tag. If a release is wrong, publish the next
    patch.
 5. No retroactive tags for versions that were never released. Document the gap

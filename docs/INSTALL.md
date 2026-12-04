@@ -4,6 +4,7 @@ Lontar is local: no account, no cloud. Pick one path.
 
 | You are | Windows | macOS / Linux |
 |---|---|---|
+| Claude Desktop only, no Python | download `lontar-windows.mcpb`, open it | install normally, then `lontar install --claude` |
 | Have Python 3.10+ | `irm .../install.ps1 \| iex` | `curl .../install.sh \| sh` |
 | No Python, no Node | download `lontar-windows.exe` from Releases | download `lontar-macos` or `lontar-linux` |
 | Have Node (optional) | `npx lontar install --opencode` | same |
@@ -36,6 +37,20 @@ npx lontar install --claude       # Claude Desktop: MCP entry
 ```
 
 Node is only a launcher; the server is Python. Restart the client afterwards.
+
+## Windows, Claude Desktop, one file
+
+Download [`lontar-windows.mcpb`](https://github.com/herbayulet/lontar/releases/latest/download/lontar-windows.mcpb)
+and open it. Claude Desktop shows an extension install dialog, adds the MCP
+server, and asks you to restart. The bundle contains `lontar-windows.exe`, so
+Python is not needed.
+
+If double-click does nothing, open Claude Desktop → Settings → Extensions →
+Advanced → Install extension and pick the file.
+
+To update, install the newer `.mcpb`. The database in
+`%USERPROFILE%\.agent-harness` is untouched. Notes and tasks are shared with
+every other client.
 
 ## Windows without Node
 

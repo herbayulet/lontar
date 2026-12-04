@@ -29,7 +29,13 @@ macOS atau Linux, Python 3.10+:
 curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
 ```
 
-Windows, PowerShell:
+Windows dengan Claude Desktop, satu berkas, tanpa Python:
+
+[Unduh `lontar-windows.mcpb`](https://github.com/herbayulet/lontar/releases/latest/download/lontar-windows.mcpb)
+lalu buka. Claude Desktop menampilkan dialog pemasangan dan menulis entri MCP
+sendiri. Pasang berkas yang sama lagi untuk memperbarui.
+
+Windows, PowerShell, untuk klien lain:
 
 ```powershell
 irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
