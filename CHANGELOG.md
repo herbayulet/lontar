@@ -3,6 +3,13 @@
 How versions and tags are handled: [docs/VERSIONING.md](docs/VERSIONING.md).
 What each version must prove before the next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## 0.4.1
+
+- Windows: connect Claude Desktop by opening one `lontar-windows.mcpb` file. The
+  bundle carries `lontar-windows.exe`, so there is no Python install and no
+  config file to edit. CI builds it from the tagged binary and attaches it to
+  the release. The manifest version is checked against `package.json`.
+
 ## 0.4.0
 
 - Stale evidence: a pass records a project fingerprint and `report` fails once

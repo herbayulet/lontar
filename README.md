@@ -43,7 +43,7 @@ irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
 
 No Python? Download `lontar-windows.exe`, `lontar-macos`, or `lontar-linux`
 from [Releases](https://github.com/herbayulet/lontar/releases). Those binaries are
-from 0.4.0; the scripts above install current `main`. They are unsigned, so expect
+from 0.4.1; the scripts above install current `main`. They are unsigned, so expect
 a SmartScreen or Gatekeeper warning.
 
 Then connect a client:

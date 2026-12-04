@@ -40,3 +40,4 @@ gap is explainable.
 | 0.2.0 | none | label only, never released |
 | 0.3.0 | `v0.3.0` | tagged, binaries on the release page |
 | 0.4.0 | `v0.4.0` | tagged, binaries on the release page |
+| 0.4.1 | `v0.4.1` | tagged, binaries and Windows `.mcpb` on the release page |

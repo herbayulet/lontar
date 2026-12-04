@@ -43,7 +43,7 @@ irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
 
 Tanpa Python? Unduh `lontar-windows.exe`, `lontar-macos`, atau `lontar-linux`
 dari [Releases](https://github.com/herbayulet/lontar/releases). Binary itu dari
-0.4.0; skrip di atas memasang `main` terbaru. Binary belum ditandatangani, jadi
+0.4.1; skrip di atas memasang `main` terbaru. Binary belum ditandatangani, jadi
 siap-siap peringatan SmartScreen atau Gatekeeper.
 
 Lalu sambungkan klien:

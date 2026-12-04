@@ -22,8 +22,8 @@ a command exited 0, not that the work is good.
 Usable, with these caveats:
 
 - The install scripts follow `main`, so they get unreleased code. Pin a tag with
-  `LONTAR_VERSION=v0.4.0` if that matters.
-- Binary downloads on the releases page are `0.4.0`, built by CI from the tag.
+  `LONTAR_VERSION=v0.4.1` if that matters.
+- Binary downloads on the releases page are `0.4.1`, built by CI from the tag.
   `main` moves ahead of the binary between releases.
 - Binaries are unsigned. Windows SmartScreen and macOS Gatekeeper will warn.
 - npm is not published (`npm view lontar` returns 404).

@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "lontar",
   "display_name": "Lontar",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Local project memory and a task ledger for your AI assistant.",
   "long_description": "Lontar keeps notes, decisions, project indexes, and task checks on your machine in one SQLite database. No account, no cloud. The assistant recalls earlier work and records what it decided, so you do not have to repeat yourself.",
   "author": {
@@ -18,19 +18,28 @@
   "documentation": "https://github.com/herbayulet/lontar/blob/main/docs/INSTALL.md",
   "support": "https://github.com/herbayulet/lontar/issues",
   "license": "MIT",
-  "keywords": ["memory", "mcp", "local-first", "sqlite"],
+  "keywords": [
+    "memory",
+    "mcp",
+    "local-first",
+    "sqlite"
+  ],
   "server": {
     "type": "binary",
     "entry_point": "server/lontar.exe",
     "mcp_config": {
       "command": "${__dirname}/server/lontar",
-      "args": ["serve"],
+      "args": [
+        "serve"
+      ],
       "env": {}
     }
   },
   "tools_generated": true,
   "compatibility": {
     "claude_desktop": ">=0.10.0",
-    "platforms": ["win32"]
+    "platforms": [
+      "win32"
+    ]
   }
 }
