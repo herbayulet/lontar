@@ -51,11 +51,23 @@ jobs:
         run: |
           if [ -f dist/lontar.exe ]; then cp dist/lontar.exe "${{ matrix.artifact }}"; else cp dist/lontar "${{ matrix.artifact }}"; fi
           ls -lh "${{ matrix.artifact }}"
+      - name: Build MCPB bundle
+        if: matrix.artifact == 'lontar-windows.exe'
+        run: python packaging/build_mcpb.py --exe "${{ matrix.artifact }}" --out lontar-windows.mcpb
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.artifact }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.artifact == 'lontar-windows.exe'
+        with:
+          name: lontar-windows.mcpb
+          path: lontar-windows.mcpb
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: ${{ matrix.artifact }}
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/') && matrix.artifact == 'lontar-windows.exe'
+        with:
+          files: lontar-windows.mcpb

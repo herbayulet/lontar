@@ -29,7 +29,13 @@ macOS or Linux, Python 3.10+:
 curl -fsSL https://raw.githubusercontent.com/herbayulet/lontar/main/install.sh | sh
 ```
 
-Windows, PowerShell:
+Windows with Claude Desktop, one file, no Python:
+
+[Download `lontar-windows.mcpb`](https://github.com/herbayulet/lontar/releases/latest/download/lontar-windows.mcpb)
+and open it. Claude Desktop shows an install dialog and writes the MCP entry
+itself. Install the same file again to update.
+
+Windows, PowerShell, for the other clients:
 
 ```powershell
 irm https://raw.githubusercontent.com/herbayulet/lontar/main/install.ps1 | iex
