@@ -16,10 +16,10 @@ it is not. The decisions you made last week are buried in a chat log.
 
 Lontar keeps one local record that all your assistants share: notes, a project
 index, tasks tied to real commands, and the results of those commands. It runs on
-your disk, in one SQLite file. No account, no daemon, no model, no GPU. One MCP
-process uses about 23 MB when idle.
+your disk, in one SQLite file. No account, no daemon, no cloud model, no GPU. One
+MCP process uses about 23 MB when idle.
 
-It does not make the model smarter. It makes the work checkable.
+It does not make your assistant smarter. It makes the work checkable.
 
 ## Install
 
@@ -341,17 +341,6 @@ tools.
 - Windows and macOS installers have CI coverage but no physical test yet.
 - The coach and arena have no independent benchmark.
 
-## Claims
-
-Nine claims in this file are checked by a command, not by a promise:
-
-```bash
-python3 src/claims.py
-```
-
-It exits 0 only while all nine hold. Each claim with its command is listed in
-[docs/CLAIMS.md](docs/CLAIMS.md).
-
 ## Tests
 
 ```bash
@@ -362,10 +351,15 @@ node integrations/opencode/plugin.test.mjs
 The same suite runs on Linux, macOS, and Windows, Python 3.10 and 3.12. What is
 tested, measured, and still open: [docs/QA.md](docs/QA.md).
 
+Nine claims about this repository have a command behind them:
+`python3 src/claims.py` runs all of them and exits 0 only while they hold. The
+list is in [docs/CLAIMS.md](docs/CLAIMS.md). Nothing here asks you to take the
+README on trust — run it and judge.
+
 ## Status
 
 Early. The core is memory, project index, tasks, traces, dashboard, and the
-claims page; those are tested on Linux, macOS, and Windows. Coach, arena,
+claims check; those are tested on Linux, macOS, and Windows. Coach, arena,
 optimize, blueprint, and news are experimental and marked as such in the CLI.
 The arena has not been run against another skill optimizer, so no comparative
 claim is made. Who it is ready for today, and what blocks a wider release:

@@ -17,9 +17,10 @@ belum. Keputusan minggu lalu tenggelam di riwayat obrolan.
 Lontar menyimpan satu catatan lokal yang dipakai semua asistenmu: catatan,
 ringkasan proyek, tugas yang terikat ke perintah nyata, dan hasil perintah itu.
 Semuanya di disk kamu, dalam satu berkas SQLite. Tanpa akun, tanpa daemon, tanpa
-model, tanpa GPU. Satu proses MCP memakai sekitar 23 MB saat diam.
+model awan, tanpa GPU. Satu proses MCP memakai sekitar 23 MB saat diam.
 
-Lontar tidak membuat model lebih pintar. Lontar membuat pekerjaan bisa diperiksa.
+Lontar tidak membuat asistenmu lebih pintar. Lontar membuat pekerjaan bisa
+diperiksa.
 
 ## Pemasangan
 
@@ -340,17 +341,6 @@ menyebut nama tool.
 - Installer Windows dan macOS diuji di CI, belum di mesin fisik.
 - Coach dan arena belum punya benchmark independen.
 
-## Klaim
-
-Sembilan klaim di berkas ini diperiksa oleh perintah, bukan oleh janji:
-
-```bash
-python3 src/claims.py
-```
-
-Perintah itu keluar 0 hanya selama kesembilannya masih benar. Daftar klaim beserta
-perintahnya ada di [docs/CLAIMS.md](docs/CLAIMS.md).
-
 ## Tes
 
 ```bash
@@ -361,10 +351,15 @@ node integrations/opencode/plugin.test.mjs
 Rangkaian yang sama berjalan di Linux, macOS, dan Windows, Python 3.10 dan 3.12.
 Apa yang diuji, diukur, dan masih terbuka: [docs/QA.md](docs/QA.md).
 
+Sembilan klaim tentang repo ini punya perintah di belakangnya:
+`python3 src/claims.py` menjalankan semuanya dan keluar 0 hanya selama masih
+benar. Daftarnya di [docs/CLAIMS.md](docs/CLAIMS.md). Tidak ada yang meminta kamu
+percaya begitu saja pada README — jalankan sendiri, lalu nilai.
+
 ## Status
 
 Tahap awal. Intinya adalah ingatan, indeks proyek, tugas, traces, dasbor, dan
-halaman klaim; semuanya diuji di Linux, macOS, dan Windows. Coach, arena,
+pemeriksa klaim; semuanya diuji di Linux, macOS, dan Windows. Coach, arena,
 optimize, blueprint, dan berita eksperimental dan ditandai begitu di CLI. Arena
 belum dijalankan melawan optimizer skill lain, jadi tidak ada klaim perbandingan.
 Untuk siapa ini siap hari ini, dan apa yang menahan rilis lebih luas:
