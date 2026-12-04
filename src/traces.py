@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--only", default="", choices=["", "pass", "fail"])
     ap.add_argument("--out", default="traces.jsonl")
+    ap.add_argument("--model", action="store_true", help="latih jaringan saraf kecil dari jejak ini")
     a = ap.parse_args()
 
     if a.cmd == "list":
@@ -70,6 +71,9 @@ def main():
             by[key][0 if r["ok"] else 1] += 1
         for key, (p, f) in sorted(by.items(), key=lambda x: -(x[1][0] + x[1][1]))[:15]:
             print(f"{key[:40]:<40} {p:>4} pass {f:>4} fail")
+        if a.model:
+            import learn
+            learn.report(a.project)
         return
 
     if a.cmd == "export":

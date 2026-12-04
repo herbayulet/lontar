@@ -102,6 +102,7 @@ Demo menjalankan seluruh alur di folder sementara.
 | Daftar tugas | Tugas jadi `done` kalau pemeriksanya keluar 0. `--force` dicatat, tidak disembunyikan |
 | Bukti basi | Hasil lulus ditandai stale saat berkas berubah, dan `report` gagal sampai dijalankan ulang |
 | Jejak kegagalan | Setiap check meninggalkan label lulus/gagal beserta agent, model, dan skill |
+| Model kecil (eksperimental) | Jaringan 16 unit yang dilatih dari jejak itu, untuk mengurutkan skill mana yang dicoba dulu |
 | Latihan skill (eksperimental) | Skill hasil tulis ulang hanya disimpan kalau skornya naik di tugas yang tidak dipakai menulisnya |
 | Gerbang ML (eksperimental) | GEPA, DSPy, atau optimizer apa pun boleh mengusulkan; Lontar yang memutuskan |
 | Dokumen perancangan (eksperimental) | 5, 10, atau 14 dokumen dengan bagian wajib. Bagian kosong menggagalkan check |
@@ -129,6 +130,8 @@ mesinmu.
 - Hasil `project_search` 160 karakter per berkas.
 - Tidak ada model embedding, dan tidak ada panggilan model untuk menyimpan atau
   mencari catatan.
+- `learn.py` hanya melatih saat kamu memanggilnya. Tidak ada yang berjalan di
+  latar belakang.
 - Kedua klaim ukuran diperiksa: `python3 src/claims.py --check-budget` dan
   `--check-brief`.
 
@@ -194,6 +197,44 @@ python3 src/tasks.py add "Eval 01" --check "python3 eval/run.py --only 01" \
 Rahasia di perintah dan bukti disensor sebelum disimpan. Jejak ini label, bukan
 dataset latih untuk model obrolan.
 
+## Model kecil dari jejakmu sendiri
+
+`src/learn.py` satu-satunya bagian Lontar yang melatih bobot. Dua lapis, 16 unit
+tersembunyi, RMSprop, hanya pustaka standar. Ia membaca `traces` dan menebak
+seberapa besar peluang kombinasi agent, model, dan skill lulus check berikutnya.
+Tanpa GPU, tanpa unduhan, tanpa PyTorch.
+
+```bash
+python3 src/learn.py train   --project .
+python3 src/learn.py eval    --project .
+python3 src/learn.py predict --agent producer --model qwen3:8b --skill playbook
+python3 src/traces.py stats  --model
+```
+
+Contoh keluaran pada 120 trace (sintetis, jadi angkanya ilustrasi, bukan
+benchmark):
+
+```text
+$ python3 src/traces.py stats --model
+120 traces, 48 pass, 72 fail
+...
+model: 96 latih / 24 uji, akurasi 0.88 vs tebakan terbanyak 0.59 (+0.28), brier 0.117
+bobot disimpan di ~/.agent-harness/learn.json
+
+$ python3 src/learn.py predict --agent producer --model qwen3:8b --skill playbook
+0.742
+```
+
+- Di bawah 40 trace ia menolak melatih dan Lontar kembali ke perilaku lamanya.
+- Belah datanya menurut waktu: latih di jejak lama, uji di jejak baru, supaya
+  skornya tidak dibesar-besarkan oleh masa depan.
+- Bobot hanya disimpan kalau model mengalahkan tebakan terbanyak. Kalau tidak,
+  berkas tidak disentuh dan kamu diberi tahu.
+- Skornya untuk mengurutkan kandidat. Bukan peluang terkalibrasi, dan tidak
+  pernah menggantikan check.
+
+Batas dan detail: [docs/LEARN.md](docs/LEARN.md).
+
 ## Latihan skill dan ML
 
 <p align="center">
@@ -221,7 +262,8 @@ python3 src/optimize.py --skill skill.md --tasks tasks.json \
 Optimizer membaca JSON dari stdin dan mencetak kandidat skill. GEPA, DSPy, atau
 skrip shell semuanya bisa. `optimize.py` keluar 0 hanya kalau validasi naik
 minimal `--min-gain`; kandidat yang ditolak tetap disimpan untuk ditinjau. Lontar
-tidak mengimpor pustaka ML dan tidak melatih bobot.
+tidak mengimpor pustaka ML. Satu jaringan yang ia latih adalah miliknya sendiri,
+dari jejakmu; lihat bagian di atas.
 
 Bandingkan hasilnya dengan skill asli atau alat lain:
 

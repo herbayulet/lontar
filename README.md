@@ -102,6 +102,7 @@ The demo runs the whole loop in a temporary folder.
 | Task ledger | A task becomes `done` when its check exits 0. `--force` is recorded, not hidden |
 | Stale evidence | A pass is marked stale when the files change, and `report` fails until you re-run it |
 | Failure traces | Every check leaves a pass/fail label with the agent, model, and skill that ran it |
+| Small model (experimental) | A 16-unit network trained on those traces, to rank which skill to try next |
 | Skill training (experimental) | A rewritten skill is kept only if it scores better on tasks it was not written against |
 | ML promotion gate (experimental) | GEPA, DSPy, or any optimizer can propose; Lontar decides whether the proposal wins |
 | Design documents (experimental) | 5, 10, or 14 documents, each with required sections. Empty sections fail the check |
@@ -128,6 +129,7 @@ machine.
   twenty separate processes.
 - A `project_search` result is 160 characters per file.
 - No embedding model runs, and no model call is made to store or find a note.
+- `learn.py` trains only when you invoke it. Nothing trains in the background.
 - Both size claims are checked: `python3 src/claims.py --check-budget` and
   `--check-brief`.
 
@@ -192,6 +194,44 @@ python3 src/tasks.py add "Eval 01" --check "python3 eval/run.py --only 01" \
 Secrets in the command and evidence are redacted before storage. Traces are
 labels, not a training set for a chat model.
 
+## Small model from your own traces
+
+`src/learn.py` is the only part of Lontar that trains weights. Two layers, 16
+hidden units, RMSprop, standard library only. It reads `traces` and guesses how
+likely a given agent, model, and skill are to pass the next check. No GPU, no
+download, no PyTorch.
+
+```bash
+python3 src/learn.py train   --project .
+python3 src/learn.py eval    --project .
+python3 src/learn.py predict --agent producer --model qwen3:8b --skill playbook
+python3 src/traces.py stats  --model
+```
+
+Example output on a 120-trace set (synthetic, so the numbers are illustrative,
+not a benchmark):
+
+```text
+$ python3 src/traces.py stats --model
+120 traces, 48 pass, 72 fail
+...
+model: 96 train / 24 test, accuracy 0.88 vs most-common guess 0.59 (+0.28), brier 0.117
+weights saved to ~/.agent-harness/learn.json
+
+$ python3 src/learn.py predict --agent producer --model qwen3:8b --skill playbook
+0.742
+```
+
+- Below 40 traces it refuses to train and Lontar keeps its old behaviour.
+- It splits by time: train on older traces, test on newer ones, so the score is
+  not inflated by seeing the future.
+- Weights are kept only when the model beats the most-common guess. Otherwise
+  the file is left alone and you are told so.
+- The score ranks candidates. It is not a calibrated probability, and it never
+  replaces a check.
+
+Details and limits: [docs/LEARN.md](docs/LEARN.md).
+
 ## Skill training and ML
 
 <p align="center">
@@ -219,7 +259,8 @@ python3 src/optimize.py --skill skill.md --tasks tasks.json \
 The optimizer reads a JSON payload on stdin and prints a candidate skill. GEPA,
 DSPy, or a shell script all fit. `optimize.py` exits 0 only when validation
 improves by `--min-gain`; a rejected candidate stays in the output folder for
-review. Lontar does not import an ML library and does not train weights.
+review. Lontar does not import an ML library. The one network it trains is its
+own, from your traces; see above.
 
 Compare the result with the original or another tool:
 
