@@ -3,7 +3,7 @@
 How versions and tags are handled: [docs/VERSIONING.md](docs/VERSIONING.md).
 What each version must prove before the next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## 0.4.0 (unreleased)
+## 0.4.0
 
 - Stale evidence: a pass records a project fingerprint and `report` fails once
   files change.

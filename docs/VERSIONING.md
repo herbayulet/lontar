@@ -38,4 +38,4 @@ gap is explainable.
 | 0.1.0 | `v0.1.0` | tagged |
 | 0.2.0 | none | label only, never released |
 | 0.3.0 | `v0.3.0` | tagged, binaries on the release page |
-| 0.4.0 | none yet | unreleased, in `CHANGELOG.md` |
+| 0.4.0 | `v0.4.0` | tagged, binaries on the release page |

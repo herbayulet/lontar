@@ -22,9 +22,9 @@ a command exited 0, not that the work is good.
 Usable, with these caveats:
 
 - The install scripts follow `main`, so they get unreleased code. Pin a tag with
-  `LONTAR_VERSION=v0.3.0` if that matters.
-- Binary downloads on the releases page are still `0.3.0`, older than `main`.
-  No binary contains the 0.4.0 work yet.
+  `LONTAR_VERSION=v0.4.0` if that matters.
+- Binary downloads on the releases page are `0.4.0`, built by CI from the tag.
+  `main` moves ahead of the binary between releases.
 - Binaries are unsigned. Windows SmartScreen and macOS Gatekeeper will warn.
 - npm is not published (`npm view lontar` returns 404).
 - No support promise. Issues are welcome, answers are best effort.
@@ -36,7 +36,6 @@ Not yet. These are the real blockers, in order:
 | Blocker | Why it stops a normal user | Effort |
 |---|---|---|
 | npm not published | Most expected install path is missing | Needs `npm login` and 2FA |
-| 0.4.0 not released | Binary is older than the docs | Tag, rebuild, upload |
 | Unsigned binaries | Security warnings look like malware | Certificate or notarization |
 | No upgrade path in the app | Users must rerun the installer | Small, needs testing per client |
 | No independent benchmark | "Is it better?" has no number yet | Run `benchmarks/run.py` with a real model |
